@@ -351,8 +351,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import {
     getAuth,
     GoogleAuthProvider,
-    signInWithRedirect,
-    getRedirectResult,
+    signInWithPopup,
     onAuthStateChanged,
     signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -360,7 +359,7 @@ import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.
 
 const firebaseConfig = {
     apiKey: "AIzaSyCy_SB_Xc-5kcfnnYI0H1cf9-qRgi8CXpM",
-    authDomain: "kunzi-sy.netlify.app",
+    authDomain: "abu-iskender.firebaseapp.com",
     projectId: "abu-iskender",
     storageBucket: "abu-iskender.firebasestorage.app",
     messagingSenderId: "74095890079",
@@ -387,21 +386,11 @@ document.getElementById("googleLogin").addEventListener("click", async () => {
     const message = document.getElementById("message");
     message.textContent = "جاري تسجيل الدخول...";
     try {
-        await signInWithRedirect(auth, provider);
+        await signInWithPopup(auth, provider);
     } catch (error) {
         console.error(error);
         message.textContent = "تعذر تسجيل الدخول، حاول مجدداً.";
     }
-});
-
-getRedirectResult(auth).then((result) => {
-    if (result && result.user) {
-        console.log("تم تسجيل الدخول بنجاح:", result.user.email);
-    }
-}).catch((error) => {
-    console.error("خطأ في العودة:", error);
-    const message = document.getElementById("message");
-    if (message) message.textContent = "تعذر تسجيل الدخول، حاول مجدداً.";
 });
 
 async function saveUser(user) {
@@ -469,4 +458,4 @@ const observer = new MutationObserver(() => {
 observer.observe(document.body, { childList: true, subtree: true });
 </script>
 </body>
-</html>
+            </html>
