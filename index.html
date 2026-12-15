@@ -3,52 +3,93 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>كنزي | Kunzi</title>
+  <title>كنزي | Kunzi - منصتك للربح والترفيه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    /* ============================================================
+       1. المتغيرات والإعدادات العامة
+       ============================================================ */
+    :root {
+      --bg-dark: #0a0e27;
+      --bg-mid: #16213e;
+      --accent-orange: #ffb347;
+      --accent-gold: #ff6a00;
+      --accent-pink: #ff2e63;
+      --accent-purple: #6a1b9a;
+      --text-light: #ffffff;
+      --text-muted: #b8c1ec;
+      --text-dim: #8890b8;
+      --card-bg: rgba(255, 255, 255, 0.06);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --shadow-glow: 0 12px 40px rgba(0, 0, 0, 0.35);
+      --shadow-orange: 0 10px 30px rgba(255, 106, 0, 0.2);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     html { scroll-behavior: smooth; }
 
-    /* إخفاء شارة Netlify */
-    body > a[href*="netlify"],
-    a[href*="netlify.com"],
-    div[id*="netlify"],
+    /* ============================================================
+       2. إخفاء شارة Netlify بكل أشكالها (CSS + JS لاحقاً)
+       ============================================================ */
+    iframe[src*="netlify"],
     div[class*="netlify"],
-    iframe[src*="netlify"] {
+    a[href*="netlify"],
+    a[href*="netlify.com"],
+    [data-netlify],
+    .netlify-badge,
+    a[href*="netlify"][target="_blank"],
+    #netlify-badge,
+    .netlify-deploy-badge {
       display: none !important;
       visibility: hidden !important;
       opacity: 0 !important;
-      pointer-events: none !important;
-      height: 0 !important;
       width: 0 !important;
+      height: 0 !important;
+      pointer-events: none !important;
+      position: absolute !important;
+      left: -9999px !important;
     }
 
+    /* ============================================================
+       3. الجسم والخلفية المتحركة
+       ============================================================ */
     body {
-      font-family: 'Cairo', 'Segoe UI', sans-serif;
-      background: #0a0e27;
-      color: #fff;
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-light);
       min-height: 100vh;
       overflow-x: hidden;
       position: relative;
       padding-bottom: 90px;
+      line-height: 1.6;
     }
 
-    .bg {
+    .bg-layer {
       position: fixed;
       inset: 0;
       z-index: -2;
-      background: radial-gradient(circle at 20% 20%, #1e2a78 0%, transparent 50%),
-                  radial-gradient(circle at 80% 30%, #6a1b9a 0%, transparent 50%),
-                  radial-gradient(circle at 50% 90%, #0f3460 0%, transparent 60%),
-                  #0a0e27;
+      background:
+        radial-gradient(circle at 20% 20%, #1e2a78 0%, transparent 50%),
+        radial-gradient(circle at 80% 30%, #6a1b9a 0%, transparent 50%),
+        radial-gradient(circle at 50% 90%, #0f3460 0%, transparent 60%),
+        var(--bg-dark);
       animation: bgShift 15s ease-in-out infinite alternate;
     }
+
     @keyframes bgShift {
       0%   { filter: hue-rotate(0deg) brightness(1); }
       100% { filter: hue-rotate(30deg) brightness(1.15); }
     }
 
-    .stars {
+    .stars-layer {
       position: fixed;
       inset: 0;
       z-index: -1;
@@ -58,51 +99,76 @@
         radial-gradient(1px 1px at 90px 40px, #fff, transparent),
         radial-gradient(2px 2px at 130px 80px, #fff, transparent),
         radial-gradient(1px 1px at 160px 120px, #fff, transparent),
-        radial-gradient(2px 2px at 200px 50px, #fff, transparent);
-      background-size: 300px 200px;
+        radial-gradient(2px 2px at 200px 50px, #fff, transparent),
+        radial-gradient(1px 1px at 250px 90px, #fff, transparent),
+        radial-gradient(2px 2px at 300px 30px, #fff, transparent);
+      background-size: 350px 200px;
       animation: starsMove 60s linear infinite;
       opacity: 0.45;
     }
+
     @keyframes starsMove {
       from { transform: translateY(0); }
       to   { transform: translateY(-200px); }
     }
 
-    /* شاشة الدخول */
+    /* ============================================================
+       4. شاشة الدخول (Auth Screen)
+       ============================================================ */
     #auth-screen {
       max-width: 480px;
       margin: 0 auto;
-      padding: 40px 20px;
+      padding: 40px 20px 60px;
     }
-    .header { text-align: center; margin-bottom: 30px; animation: fadeDown 1s ease-out both; }
-    @keyframes fadeDown { from { opacity:0; transform: translateY(-30px);} to {opacity:1; transform: translateY(0);} }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 30px;
+      animation: fadeDown 1s ease-out both;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
 
     .logo {
       font-size: 3rem;
       font-weight: 900;
-      background: linear-gradient(135deg, #ffb347, #ff6a00, #ff2e63);
+      background: linear-gradient(135deg, var(--accent-orange), var(--accent-gold), var(--accent-pink));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
       animation: pulse 3s ease-in-out infinite;
     }
+
     @keyframes pulse {
       0%, 100% { transform: scale(1); filter: brightness(1); }
       50%      { transform: scale(1.05); filter: brightness(1.2); }
     }
-    .tagline { color: #b8c1ec; margin-top: 8px; }
+
+    .tagline {
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-size: 1.05rem;
+    }
 
     .card {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.12);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
       backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border-radius: 22px;
       padding: 22px 18px;
       margin-bottom: 16px;
-      box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+      box-shadow: var(--shadow-glow);
       animation: slideUp 0.8s ease-out both;
     }
-    @keyframes slideUp { from {opacity:0; transform: translateY(40px);} to {opacity:1; transform: translateY(0);} }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
 
     .card-title {
       font-size: 1.15rem;
@@ -111,196 +177,425 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      color: #ffb347;
+      color: var(--accent-orange);
     }
+
     .feature-list { list-style: none; }
+
     .feature-list li {
-      display: flex; align-items: flex-start; gap: 10px;
-      padding: 6px 0; color: #e4e7ff; font-size: 0.95rem; line-height: 1.6;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 6px 0;
+      color: #e4e7ff;
+      font-size: 0.95rem;
+      line-height: 1.6;
     }
-    .dot { flex-shrink:0; width:8px; height:8px; margin-top:8px; border-radius:50%;
-      background: linear-gradient(135deg,#ffb347,#ff2e63); box-shadow: 0 0 10px #ff6a00; }
+
+    .dot {
+      flex-shrink: 0;
+      width: 8px;
+      height: 8px;
+      margin-top: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-orange), var(--accent-pink));
+      box-shadow: 0 0 10px var(--accent-gold);
+    }
 
     .steps { counter-reset: step; }
-    .step { position: relative; padding-right: 42px; margin-bottom: 12px; color: #e4e7ff; font-size: 0.95rem; line-height: 1.6; }
+
+    .step {
+      position: relative;
+      padding-right: 42px;
+      margin-bottom: 12px;
+      color: #e4e7ff;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
     .step::before {
-      counter-increment: step; content: counter(step);
-      position: absolute; right: 0; top: 0;
-      width: 28px; height: 28px; border-radius: 50%;
-      background: linear-gradient(135deg,#ffb347,#ff6a00);
-      color:#0a0e27; font-weight: 900;
-      display: flex; align-items: center; justify-content: center; font-size: 0.85rem;
-      box-shadow: 0 0 15px rgba(255,106,0,0.5);
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-orange), var(--accent-gold));
+      color: var(--bg-dark);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      box-shadow: 0 0 15px rgba(255, 106, 0, 0.5);
     }
 
     .btn-google {
-      width: 100%; background: #fff; color: #1f1f1f; border: none;
-      padding: 16px 22px; border-radius: 16px;
-      font-family: 'Cairo', sans-serif; font-size: 1.05rem; font-weight: 700;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px;
-      box-shadow: 0 10px 30px rgba(255,255,255,0.15);
+      width: 100%;
+      background: #fff;
+      color: #1f1f1f;
+      border: none;
+      padding: 16px 22px;
+      border-radius: 16px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(255, 255, 255, 0.15);
       transition: transform 0.25s, box-shadow 0.25s;
       margin-top: 10px;
     }
-    .btn-google:hover { transform: translateY(-3px) scale(1.02); }
+
+    .btn-google:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 15px 40px rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-google:active { transform: scale(0.97); }
+
     .btn-google svg { width: 24px; height: 24px; }
 
-    .note { text-align: center; color: #8890b8; font-size: 0.8rem; margin-top: 14px; }
+    .note {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      margin-top: 14px;
+    }
 
-    /* ====== شاشة التطبيق بعد الدخول ====== */
+    .loading {
+      display: none;
+      text-align: center;
+      color: var(--accent-orange);
+      margin-top: 15px;
+      font-weight: 600;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255, 179, 71, 0.3);
+      border-top-color: var(--accent-orange);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ============================================================
+       5. شاشة التطبيق (بعد الدخول)
+       ============================================================ */
     #app-screen { display: none; }
 
-    /* شريط علوي */
     .topbar {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(10,14,39,0.85);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10, 14, 39, 0.85);
       backdrop-filter: blur(15px);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      -webkit-backdrop-filter: blur(15px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       padding: 12px 16px;
-      display: flex; align-items: center; gap: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
-    .topbar img {
-      width: 40px; height: 40px; border-radius: 50%;
-      border: 2px solid #ffb347; object-fit: cover;
-    }
-    .topbar .info { flex: 1; }
-    .topbar .name { font-weight: 700; font-size: 0.95rem; }
-    .topbar .points { color: #ffb347; font-size: 0.85rem; font-weight: 700; }
-    .topbar .points span { color: #fff; font-size: 1rem; }
 
-    /* محتوى */
-    .page {
-      max-width: 480px; margin: 0 auto; padding: 20px 16px 40px;
+    .topbar img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-orange);
+      object-fit: cover;
     }
-    .view { display: none; animation: fadeIn 0.4s ease; }
+
+    .topbar .info { flex: 1; }
+
+    .topbar .name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .topbar .points {
+      color: var(--accent-orange);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .topbar .points span {
+      color: #fff;
+      font-size: 1rem;
+    }
+
+    .btn-logout {
+      background: rgba(255, 46, 99, 0.15);
+      color: #ff6b8a;
+      border: 1px solid var(--accent-pink);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.25s;
+    }
+
+    .btn-logout:hover { background: rgba(255, 46, 99, 0.3); }
+
+    .page {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
     .view.active { display: block; }
-    @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
     .section-title {
-      font-size: 1.3rem; font-weight: 800; margin-bottom: 16px;
-      display: flex; align-items: center; gap: 10px;
-      background: linear-gradient(135deg,#ffb347,#ff2e63);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--accent-orange), var(--accent-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
 
     .tile {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.1);
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 18px;
       padding: 18px;
       margin-bottom: 14px;
       transition: transform 0.25s, box-shadow 0.25s;
     }
-    .tile:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(255,106,0,0.2); }
-    .tile h3 { color: #ffb347; font-size: 1.05rem; margin-bottom: 6px; }
-    .tile p { color: #b8c1ec; font-size: 0.9rem; line-height: 1.6; }
 
-    /* شبكة الأقسام */
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .tile:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-orange);
+    }
+
+    .tile h3 {
+      color: var(--accent-orange);
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .tile p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
     .grid-item {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.1);
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 16px;
       padding: 18px 12px;
       text-align: center;
       cursor: pointer;
       transition: transform 0.25s, background 0.25s;
     }
-    .grid-item:hover { transform: scale(1.03); background: rgba(255,179,71,0.1); }
-    .grid-item .emoji { font-size: 2rem; display: block; margin-bottom: 6px; }
-    .grid-item .label { font-size: 0.9rem; font-weight: 600; }
 
-    /* أزرار عامة */
+    .grid-item:hover {
+      transform: scale(1.03);
+      background: rgba(255, 179, 71, 0.1);
+    }
+
+    .grid-item .emoji {
+      font-size: 2rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .grid-item .label {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
     .btn {
-      width: 100%; background: linear-gradient(135deg,#ffb347,#ff6a00);
-      color: #0a0e27; border: none; padding: 14px;
-      border-radius: 14px; font-family: 'Cairo', sans-serif;
-      font-size: 1rem; font-weight: 700; cursor: pointer;
-      transition: transform 0.2s; margin-top: 10px;
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent-orange), var(--accent-gold));
+      color: var(--bg-dark);
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s;
+      margin-top: 10px;
     }
+
     .btn:hover { transform: translateY(-2px); }
+
     .btn-ghost {
-      background: transparent; color: #ff6b8a;
-      border: 1px solid #ff2e63; margin-top: 14px;
+      background: transparent;
+      color: #ff6b8a;
+      border: 1px solid var(--accent-pink);
+      margin-top: 14px;
     }
 
-    /* نموذج */
     input, select {
-      width: 100%; background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.15);
-      color: #fff; padding: 12px 14px; border-radius: 12px;
-      font-family: 'Cairo', sans-serif; font-size: 0.95rem;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.95rem;
       margin-bottom: 12px;
+      outline: none;
     }
-    input::placeholder { color: #8890b8; }
-    label { display: block; font-size: 0.85rem; color: #b8c1ec; margin-bottom: 6px; }
 
-    /* قائمة سفلية */
+    input::placeholder { color: var(--text-dim); }
+
+    input:focus, select:focus {
+      border-color: var(--accent-orange);
+      box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.15);
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       6. القائمة السفلية
+       ============================================================ */
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-      background: rgba(10,14,39,0.95);
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(10, 14, 39, 0.95);
       backdrop-filter: blur(20px);
-      border-top: 1px solid rgba(255,255,255,0.08);
-      display: flex; justify-content: space-around;
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-around;
       padding: 8px 0;
     }
+
     .nav-item {
-      flex: 1; text-align: center; cursor: pointer;
-      padding: 6px 0; color: #8890b8;
-      font-size: 0.7rem; transition: color 0.2s;
+      flex: 1;
+      text-align: center;
+      cursor: pointer;
+      padding: 6px 0;
+      color: var(--text-dim);
+      font-size: 0.7rem;
+      transition: color 0.2s;
     }
-    .nav-item .emoji { display: block; font-size: 1.3rem; margin-bottom: 2px; }
-    .nav-item.active { color: #ffb347; }
-    .nav-item.active .emoji { filter: drop-shadow(0 0 6px #ff6a00); }
 
-    /* بطاقة المستخدم */
+    .nav-item .emoji {
+      display: block;
+      font-size: 1.3rem;
+      margin-bottom: 2px;
+    }
+
+    .nav-item.active { color: var(--accent-orange); }
+
+    .nav-item.active .emoji {
+      filter: drop-shadow(0 0 6px var(--accent-gold));
+    }
+
+    /* ============================================================
+       7. بطاقة المستخدم واللفلات
+       ============================================================ */
     .user-card { text-align: center; }
+
     .avatar-big {
-      width: 110px; height: 110px; border-radius: 50%;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
       border: 4px solid transparent;
-      background: linear-gradient(#0a0e27,#0a0e27) padding-box,
-                  linear-gradient(135deg,#ffb347,#ff2e63) border-box;
-      object-fit: cover; margin: 0 auto 12px;
-      box-shadow: 0 0 30px rgba(255,106,0,0.4);
+      background:
+        linear-gradient(var(--bg-dark), var(--bg-dark)) padding-box,
+        linear-gradient(135deg, var(--accent-orange), var(--accent-pink)) border-box;
+      object-fit: cover;
+      margin: 0 auto 12px;
+      box-shadow: 0 0 30px rgba(255, 106, 0, 0.4);
     }
 
-    /* شرائط اللفل */
     .level-row {
-      display: flex; align-items: center; justify-content: space-between;
-      background: rgba(255,255,255,0.05); border-radius: 12px;
-      padding: 10px 14px; margin-bottom: 10px;
-    }
-    .level-row .lbl { color: #b8c1ec; font-size: 0.9rem; }
-    .level-row .val {
-      background: linear-gradient(135deg,#ffb347,#ff6a00);
-      color: #0a0e27; font-weight: 800;
-      padding: 4px 12px; border-radius: 20px; font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
     }
 
-    /* loading */
-    .loading {
-      display: none; text-align: center; color: #ffb347; margin-top: 15px; font-weight: 600;
+    .level-row .lbl {
+      color: var(--text-muted);
+      font-size: 0.9rem;
     }
-    .spinner {
-      display: inline-block; width: 18px; height: 18px;
-      border: 2px solid rgba(255,179,71,0.3); border-top-color: #ffb347;
-      border-radius: 50%; animation: spin 0.8s linear infinite;
-      margin-left: 8px; vertical-align: middle;
+
+    .level-row .val {
+      background: linear-gradient(135deg, var(--accent-orange), var(--accent-gold));
+      color: var(--bg-dark);
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
 
     .footer {
-      text-align: center; color: #5c648a; font-size: 0.75rem; margin-top: 20px;
+      text-align: center;
+      color: #5c648a;
+      font-size: 0.75rem;
+      margin-top: 20px;
+    }
+
+    /* ============================================================
+       8. استجابة للشاشات الصغيرة جداً
+       ============================================================ */
+    @media (max-width: 360px) {
+      .logo { font-size: 2.4rem; }
+      .grid-item .emoji { font-size: 1.6rem; }
+      .topbar .name { font-size: 0.85rem; }
     }
   </style>
 </head>
 <body>
-  <div class="bg"></div>
-  <div class="stars"></div>
 
-  <!-- ===== شاشة الدخول ===== -->
+  <!-- خلفيات متحركة -->
+  <div class="bg-layer"></div>
+  <div class="stars-layer"></div>
+
+  <!-- ============================================================
+       شاشة الدخول
+       ============================================================ -->
   <div id="auth-screen">
-    <div class="header">
+    <div class="auth-header">
       <div class="logo">🚀 كنزي</div>
       <p class="tagline">منصتك للربح والترفيه 🎮</p>
     </div>
@@ -325,26 +620,52 @@
       </div>
     </div>
 
+    <div class="card">
+      <div class="card-title">🔐 بياناتك آمنة</div>
+      <ul class="feature-list">
+        <li><span class="dot"></span>نستخدم تسجيل دخول جوجل الرسمي</li>
+        <li><span class="dot"></span>لا نحفظ كلمات المرور الخاصة بك</li>
+        <li><span class="dot"></span>تقدمك محفوظ تلقائياً في حسابك</li>
+      </ul>
+    </div>
+
     <button class="btn-google" id="loginBtn">
-      <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      <svg viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+      </svg>
       سجل الدخول بجوجل
     </button>
+
     <p class="note">تسجيل الدخول يعني موافقتك على الشروط والأحكام</p>
-    <div class="loading" id="loading">جاري تسجيل الدخول <span class="spinner"></span></div>
+
+    <div class="loading" id="loading">
+      جاري تسجيل الدخول <span class="spinner"></span>
+    </div>
+
+    <div class="footer">© 2026 كنزي - جميع الحقوق محفوظة</div>
   </div>
 
-  <!-- ===== شاشة التطبيق ===== -->
+  <!-- ============================================================
+       شاشة التطبيق
+       ============================================================ -->
   <div id="app-screen">
+
+    <!-- الشريط العلوي -->
     <div class="topbar">
-      <img id="topPhoto" src="" alt="">
+      <img id="topPhoto" src="" alt="الصورة">
       <div class="info">
         <div class="name" id="topName"></div>
         <div class="points">النقاط: <span id="topPoints">0</span></div>
       </div>
-      <button class="btn-logout" id="logoutBtn" style="background:rgba(255,46,99,.15);color:#ff6b8a;border:1px solid #ff2e63;padding:8px 14px;border-radius:10px;font-family:Cairo;font-weight:600;cursor:pointer;">خروج</button>
+      <button class="btn-logout" id="logoutBtn">خروج</button>
     </div>
 
+    <!-- المحتوى -->
     <div class="page">
+
       <!-- الرئيسية -->
       <div class="view active" id="view-home">
         <h2 class="section-title">🏠 الرئيسية</h2>
@@ -353,10 +674,22 @@
           <p>ابدأ رحلتك مع كنزي! اجمع النقاط، العب، واربح.</p>
         </div>
         <div class="grid">
-          <div class="grid-item" onclick="switchView('quiz')"><span class="emoji">❓</span><span class="label">الأسئلة</span></div>
-          <div class="grid-item" onclick="switchView('games')"><span class="emoji">🎮</span><span class="label">الألعاب</span></div>
-          <div class="grid-item" onclick="switchView('betting')"><span class="emoji">🎲</span><span class="label">الرهانات</span></div>
-          <div class="grid-item" onclick="switchView('deposit')"><span class="emoji">💰</span><span class="label">الإيداع</span></div>
+          <div class="grid-item" onclick="switchView('quiz')">
+            <span class="emoji">❓</span>
+            <span class="label">الأسئلة</span>
+          </div>
+          <div class="grid-item" onclick="switchView('games')">
+            <span class="emoji">🎮</span>
+            <span class="label">الألعاب</span>
+          </div>
+          <div class="grid-item" onclick="switchView('betting')">
+            <span class="emoji">🎲</span>
+            <span class="label">الرهانات</span>
+          </div>
+          <div class="grid-item" onclick="switchView('deposit')">
+            <span class="emoji">💰</span>
+            <span class="label">الإيداع</span>
+          </div>
         </div>
       </div>
 
@@ -393,7 +726,9 @@
         <h2 class="section-title">💰 إيداع شام كاش</h2>
         <div class="tile">
           <h3>أرسل المبلغ إلى الحساب التالي:</h3>
-          <p style="margin:8px 0;color:#ffb347;font-weight:700;word-break:break-all;">9d1adbd8e5b50032b93c1197d3eb6314</p>
+          <p style="margin:8px 0;color:#ffb347;font-weight:700;word-break:break-all;">
+            9d1adbd8e5b50032b93c1197d3eb6314
+          </p>
           <p>سعر الصرف: 1$ = 160 ل.س</p>
         </div>
         <div class="tile">
@@ -413,34 +748,63 @@
           <img id="profilePhoto" class="avatar-big" src="" alt="">
           <h3 id="profileName" style="color:#fff;"></h3>
           <p id="profileEmail" style="color:#b8c1ec;"></p>
-          <p style="color:#8890b8;font-size:0.8rem;margin-top:8px;">آيدي الحساب: <span id="profileId"></span></p>
+          <p style="color:#8890b8;font-size:0.8rem;margin-top:8px;">
+            آيدي الحساب: <span id="profileId"></span>
+          </p>
         </div>
         <div class="tile">
           <h3>اللفلات</h3>
-          <div class="level-row"><span class="lbl">❓ لفل الأسئلة</span><span class="val" id="pQuizLevel">1</span></div>
-          <div class="level-row"><span class="lbl">🎮 لفل الألعاب</span><span class="val" id="pGamesLevel">1</span></div>
-          <div class="level-row"><span class="lbl">🎲 لفل الرهانات</span><span class="val" id="pBettingLevel">1</span></div>
+          <div class="level-row">
+            <span class="lbl">❓ لفل الأسئلة</span>
+            <span class="val" id="pQuizLevel">1</span>
+          </div>
+          <div class="level-row">
+            <span class="lbl">🎮 لفل الألعاب</span>
+            <span class="val" id="pGamesLevel">1</span>
+          </div>
+          <div class="level-row">
+            <span class="lbl">🎲 لفل الرهانات</span>
+            <span class="val" id="pBettingLevel">1</span>
+          </div>
         </div>
+      </div>
+
+    </div>
+
+    <!-- القائمة السفلية -->
+    <div class="bottom-nav">
+      <div class="nav-item active" data-view="home">
+        <span class="emoji">🏠</span>الرئيسية
+      </div>
+      <div class="nav-item" data-view="quiz">
+        <span class="emoji">❓</span>الأسئلة
+      </div>
+      <div class="nav-item" data-view="games">
+        <span class="emoji">🎮</span>الألعاب
+      </div>
+      <div class="nav-item" data-view="betting">
+        <span class="emoji">🎲</span>الرهانات
+      </div>
+      <div class="nav-item" data-view="profile">
+        <span class="emoji">👤</span>حسابي
       </div>
     </div>
 
-    <!-- قائمة سفلية -->
-    <div class="bottom-nav">
-      <div class="nav-item active" data-view="home"><span class="emoji">🏠</span>الرئيسية</div>
-      <div class="nav-item" data-view="quiz"><span class="emoji">❓</span>الأسئلة</div>
-      <div class="nav-item" data-view="games"><span class="emoji">🎮</span>الألعاب</div>
-      <div class="nav-item" data-view="betting"><span class="emoji">🎲</span>الرهانات</div>
-      <div class="nav-item" data-view="profile"><span class="emoji">👤</span>حسابي</div>
-    </div>
   </div>
 
+  <!-- ============================================================
+       السكريبت
+       ============================================================ -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
-      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, addDoc }
-      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, addDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
+    /* إعدادات Firebase */
     const firebaseConfig = {
       apiKey: "AIzaSyCy_SB_Xc-5kcfnnYI0H1cf9-qRgi8CXpM",
       authDomain: "abu-iskender.firebaseapp.com",
@@ -455,21 +819,28 @@
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
 
+    /* عناصر DOM */
     const authScreen = document.getElementById('auth-screen');
     const appScreen = document.getElementById('app-screen');
     const loginBtn = document.getElementById('loginBtn');
     const logoutBtn = document.getElementById('logoutBtn');
     const loading = document.getElementById('loading');
 
+    /* تسجيل الدخول */
     loginBtn.addEventListener('click', async () => {
       loading.style.display = 'block';
-      try { await signInWithPopup(auth, provider); }
-      catch (e) { alert('خطأ: ' + e.message); }
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (e) {
+        alert('حدث خطأ: ' + e.message);
+      }
       loading.style.display = 'none';
     });
 
+    /* تسجيل الخروج */
     logoutBtn.addEventListener('click', () => signOut(auth));
 
+    /* مراقبة حالة الدخول */
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         authScreen.style.display = 'none';
@@ -482,6 +853,7 @@
       }
     });
 
+    /* إنشاء مستند المستخدم إذا مش موجود */
     async function ensureUserDoc(user) {
       const userRef = doc(db, 'users', user.uid);
       const snap = await getDoc(userRef);
@@ -500,10 +872,12 @@
       }
     }
 
+    /* تحميل بيانات المستخدم */
     async function loadUserData(user) {
       const userRef = doc(db, 'users', user.uid);
       const snap = await getDoc(userRef);
       const data = snap.data() || {};
+
       const name = data.name || user.displayName || 'مستخدم';
       const photo = data.photo || user.photoURL || '';
       const points = data.points || 0;
@@ -516,17 +890,21 @@
       document.getElementById('profileName').textContent = name;
       document.getElementById('profileEmail').textContent = data.email || user.email || '';
       document.getElementById('profileId').textContent = user.uid;
+
       document.getElementById('quizLevel').textContent = data.levelQuiz || 1;
       document.getElementById('gamesLevel').textContent = data.levelGames || 1;
       document.getElementById('bettingLevel').textContent = data.levelBetting || 1;
+
       document.getElementById('pQuizLevel').textContent = data.levelQuiz || 1;
       document.getElementById('pGamesLevel').textContent = data.levelGames || 1;
       document.getElementById('pBettingLevel').textContent = data.levelBetting || 1;
     }
 
+    /* تبديل الأقسام */
     window.switchView = function(view) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById('view-' + view).classList.add('active');
+
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       const nav = document.querySelector(`.nav-item[data-view="${view}"]`);
       if (nav) nav.classList.add('active');
@@ -536,12 +914,19 @@
       item.addEventListener('click', () => switchView(item.dataset.view));
     });
 
+    /* إرسال طلب إيداع */
     document.getElementById('sendDepBtn').addEventListener('click', async () => {
       const amount = parseFloat(document.getElementById('depAmount').value);
       const txId = document.getElementById('depTxId').value.trim();
-      if (!amount || !txId) { alert('املأ كل الحقول'); return; }
+
+      if (!amount || !txId) {
+        alert('املأ كل الحقول');
+        return;
+      }
+
       const user = auth.currentUser;
       if (!user) return;
+
       await addDoc(collection(db, 'deposits'), {
         userId: user.uid,
         amount,
@@ -549,10 +934,19 @@
         status: 'pending',
         createdAt: serverTimestamp()
       });
+
       alert('تم إرسال طلب الإيداع! سيتم التحقق منه قريباً.');
       document.getElementById('depAmount').value = '';
       document.getElementById('depTxId').value = '';
     });
+
+    /* حذف شارة Netlify إذا ظهرت ديناميكياً */
+    const observer = new MutationObserver(() => {
+      document
+        .querySelectorAll('a[href*="netlify"], iframe[src*="netlify"], div[class*="netlify"]')
+        .forEach(el => el.remove());
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
   </script>
 </body>
-</html>
+  </html>
