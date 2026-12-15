@@ -3,31 +3,6 @@
 // (100 ديني + 100 تاريخي + 100 شامي + 100 رياضي)
 // ============================================================
 
-import { initializeApp, getApps, getApp }
-  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth }
-  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {
-  getFirestore, collection, writeBatch, doc, getDocs
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyCy_SB_Xc-5kcfnnYI0H1cf9-qRgi8CXpM",
-  authDomain: "abu-iskender.firebaseapp.com",
-  projectId: "abu-iskender",
-  storageBucket: "abu-iskender.firebasestorage.app",
-  messagingSenderId: "74095890079",
-  appId: "1:74095890079:web:04b77251ac93bcac371caa"
-};
-
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-// ============================================================
-// بنك الأسئلة
-// كل سؤال: [نص السؤال، [الخيارات الأربعة]، رقم الإجابة الصحيحة]
-// ============================================================
 const questionBanks = {
 
 "ديني": [
@@ -476,14 +451,27 @@ for (const [category, bank] of Object.entries(questionBanks)) {
 
 // ============================================================
 // دالة الأدمن: إضافة كل الأسئلة دفعة واحدة
+// تعتمد على window.db و window.auth من quiz.html
 // ============================================================
 window.seedAllQuestions = async function () {
+  const db = window.db;
+  const auth = window.auth;
+  const writeBatch = window.writeBatch;
+  const docFn = window.docFn;
+  const collectionFn = window.collectionFn;
+  const getDocs = window.getDocs;
+
+  if (!db || !auth) {
+    alert("خطأ: Firebase لم يتم تهيئته بشكل صحيح.");
+    return;
+  }
+
   if (!auth.currentUser || auth.currentUser.email !== "cvn3443@gmail.com") {
     alert("غير مصرح - هذا الزر للأدمن فقط");
     return;
   }
 
-  const existing = await getDocs(collection(db, "questions"));
+  const existing = await getDocs(collectionFn(db, "questions"));
   if (!existing.empty) {
     alert("توجد أسئلة مسبقاً في قاعدة البيانات. لم تتم الإضافة.");
     return;
@@ -497,7 +485,7 @@ window.seedAllQuestions = async function () {
   try {
     const batch = writeBatch(db);
     allQuestions.forEach(q => {
-      const ref = doc(collection(db, "questions"));
+      const ref = docFn(collectionFn(db, "questions"));
       batch.set(ref, q);
     });
     await batch.commit();
