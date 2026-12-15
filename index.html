@@ -455,14 +455,12 @@
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
 
-    // عناصر
     const authScreen = document.getElementById('auth-screen');
     const appScreen = document.getElementById('app-screen');
     const loginBtn = document.getElementById('loginBtn');
     const logoutBtn = document.getElementById('logoutBtn');
     const loading = document.getElementById('loading');
 
-    // تسجيل الدخول
     loginBtn.addEventListener('click', async () => {
       loading.style.display = 'block';
       try { await signInWithPopup(auth, provider); }
@@ -472,14 +470,11 @@
 
     logoutBtn.addEventListener('click', () => signOut(auth));
 
-    // عند تغير حالة الدخول
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         authScreen.style.display = 'none';
         appScreen.style.display = 'block';
-        // حفظ/جلب بيانات المستخدم من Firestore
         await ensureUserDoc(user);
-        // تحميل البيانات للواجهة
         await loadUserData(user);
       } else {
         authScreen.style.display = 'block';
@@ -487,7 +482,6 @@
       }
     });
 
-    // إنشاء مستند المستخدم إذا مش موجود
     async function ensureUserDoc(user) {
       const userRef = doc(db, 'users', user.uid);
       const snap = await getDoc(userRef);
@@ -506,7 +500,6 @@
       }
     }
 
-    // تحميل البيانات وعرضها
     async function loadUserData(user) {
       const userRef = doc(db, 'users', user.uid);
       const snap = await getDoc(userRef);
@@ -531,7 +524,6 @@
       document.getElementById('pBettingLevel').textContent = data.levelBetting || 1;
     }
 
-    // التنقل بين الأقسام
     window.switchView = function(view) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById('view-' + view).classList.add('active');
@@ -544,7 +536,6 @@
       item.addEventListener('click', () => switchView(item.dataset.view));
     });
 
-    // إرسال طلب إيداع
     document.getElementById('sendDepBtn').addEventListener('click', async () => {
       const amount = parseFloat(document.getElementById('depAmount').value);
       const txId = document.getElementById('depTxId').value.trim();
