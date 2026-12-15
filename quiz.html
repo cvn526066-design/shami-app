@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الأسئلة | كنزي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+    --purple: #160d2d;
+    --orange: #ff8a28;
+    --pink: #ed4b9b;
+    --white: #ffffff;
+    --green: #2ecc71;
+    --red: #e74c3c;
+}
+body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--purple);
+    color: white;
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding-bottom: 100px;
+}
+.background {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background: linear-gradient(135deg, #100820, #291044, #48143f, #160d2d);
+    background-size: 400% 400%;
+    animation: gradient 12s ease infinite;
+}
+@keyframes gradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 18px;
+    background: rgba(255,255,255,.06);
+    border-bottom: 1px solid #ffffff15;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(15px);
+}
+.topbar .back {
+    color: white;
+    text-decoration: none;
+    font-size: 22px;
+    font-weight: 700;
+}
+.topbar .title {
+    font-size: 17px;
+    font-weight: 800;
+    background: linear-gradient(90deg,#ff9b38,#ff69ad);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+.points {
+    background: linear-gradient(135deg,#ff9c32,#ed4b9b);
+    padding: 7px 12px;
+    border-radius: 12px;
+    font-weight: 900;
+    font-size: 13px;
+}
+.container {
+    padding: 25px 18px;
+    max-width: 500px;
+    margin: 0 auto;
+}
+.loading {
+    text-align: center;
+    color: #c9bbdb;
+    margin-top: 40px;
+    font-size: 15px;
+}
+.question-box {
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 22px;
+    padding: 25px 20px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(15px);
+}
+.question-category {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: linear-gradient(135deg,var(--orange),var(--pink));
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 15px;
+}
+.question-text {
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.6;
+}
+.options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.option-btn {
+    padding: 16px;
+    border-radius: 16px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.15);
+    color: white;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .3s;
+    text-align: right;
+}
+.option-btn:hover {
+    background: rgba(255,255,255,.15);
+    transform: translateX(-4px);
+}
+.option-btn.correct {
+    background: linear-gradient(135deg,#2ecc71,#27ae60);
+    border-color: var(--green);
+}
+.option-btn.wrong {
+    background: linear-gradient(135deg,#e74c3c,#c0392b);
+    border-color: var(--red);
+}
+.option-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.9;
+}
+.result-msg {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 16px;
+    font-weight: 800;
+}
+.result-msg.correct { color: var(--green); }
+.result-msg.wrong { color: var(--red); }
+.next-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg,var(--orange),var(--pink));
+    border: none;
+    color: white;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: .3s;
+}
+.next-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px #ff8a2855;
+}
+.stats {
+    display: flex;
+    justify-content: space-around;
+    background: rgba(255,255,255,.06);
+    border-radius: 18px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+.stat {
+    text-align: center;
+}
+.stat .num {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--orange);
+}
+.stat .lbl {
+    font-size: 12px;
+    color: #c9bbdb;
+}
+.bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 12px 5px calc(12px + env(safe-area-inset-bottom));
+    background: rgba(22,13,45,.95);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid #ffffff18;
+    z-index: 10;
+}
+.bottom-nav a {
+    text-decoration: none;
+    color: #b8a9ca;
+    text-align: center;
+    font-size: 10px;
+    transition: .3s;
+}
+.bottom-nav a span {
+    display: block;
+    font-size: 20px;
+    margin-bottom: 3px;
+}
+.bottom-nav a.active { color: var(--orange); }
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #c9bbdb;
+}
+.empty-state h2 {
+    color: white;
+    margin-bottom: 10px;
+}
+</style>
+</head>
+<body>
+<div class="background"></div>
+
+<header class="topbar">
+    <a href="index.html" class="back">←</a>
+    <div class="title">🧠 الأسئلة</div>
+    <div class="points">⭐ <span id="userPoints">0</span></div>
+</header>
+
+<div class="container">
+    <div class="stats">
+        <div class="stat">
+            <div class="num" id="levelNum">1</div>
+            <div class="lbl">اللفل</div>
+        </div>
+        <div class="stat">
+            <div class="num" id="correctCount">0</div>
+            <div class="lbl">إجابات صحيحة</div>
+        </div>
+        <div class="stat">
+            <div class="num" id="totalCount">0</div>
+            <div class="lbl">إجمالي الأسئلة</div>
+        </div>
+    </div>
+
+    <div id="content">
+        <div class="loading">جاري تحميل الأسئلة...</div>
+    </div>
+</div>
+
+<nav class="bottom-nav">
+    <a href="index.html"><span>🏠</span>الرئيسية</a>
+    <a href="quiz.html" class="active"><span>🧠</span>الأسئلة</a>
+    <a href="games.html"><span>🎮</span>الألعاب</a>
+    <a href="betting.html"><span>🎲</span>الرهانات</a>
+    <a href="profile.html"><span>👤</span>حسابي</a>
+</nav>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCy_SB_Xc-5kcfnnYI0H1cf9-qRgi8CXpM",
+    authDomain: "abu-iskender.firebaseapp.com",
+    projectId: "abu-iskender",
+    storageBucket: "abu-iskender.firebasestorage.app",
+    messagingSenderId: "74095890079",
+    appId: "1:74095890079:web:04b77251ac93bcac371caa"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let userData = null;
+let questions = [];
+let currentQuestion = null;
+let answered = false;
+let correctAnswersCount = 0;
+let totalAnsweredCount = 0;
+
+onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+        window.location.href = "index.html";
+        return;
+    }
+    currentUser = user;
+    await loadUser();
+    await loadQuestions();
+});
+
+async function loadUser() {
+    const ref = doc(db, "users", currentUser.uid);
+    const snap = await getDoc(ref);
+    userData = snap.data() || { points: 0, levelQuiz: 1 };
+    document.getElementById("userPoints").textContent = userData.points || 0;
+    document.getElementById("levelNum").textContent = userData.levelQuiz || 1;
+}
+
+async function loadQuestions() {
+    try {
+        const q = query(collection(db, "questions"));
+        const snap = await getDocs(q);
+        questions = [];
+        snap.forEach(d => {
+            questions.push({ id: d.id, ...d.data() });
+        });
+        if (questions.length === 0) {
+            showEmpty();
+            return;
+        }
+        // خلط الأسئلة
+        questions = questions.sort(() => Math.random() - 0.5);
+        nextQuestion();
+    } catch (e) {
+        console.error(e);
+        showEmpty();
+    }
+}
+
+function showEmpty() {
+    document.getElementById("content").innerHTML = `
+        <div class="empty-state">
+            <h2>ما في أسئلة بعد 😅</h2>
+            <p>راجع الأدمن لإضافة أسئلة</p>
+        </div>
+    `;
+}
+
+function nextQuestion() {
+    if (questions.length === 0) {
+        showEmpty();
+        return;
+    }
+    answered = false;
+    currentQuestion = questions.pop();
+    totalAnsweredCount++;
+    document.getElementById("totalCount").textContent = totalAnsweredCount;
+
+    const optionsHTML = currentQuestion.options.map((opt, i) =>
+        `<button class="option-btn" data-index="${i}" onclick="answerQuestion(${i})">${opt}</button>`
+    ).join('');
+
+    document.getElementById("content").innerHTML = `
+        <div class="question-box">
+            <div class="question-category">${currentQuestion.category || 'عام'}</div>
+            <div class="question-text">${currentQuestion.question}</div>
+        </div>
+        <div class="options" id="options">
+            ${optionsHTML}
+        </div>
+        <div id="resultArea"></div>
+    `;
+}
+
+window.answerQuestion = async function(index) {
+    if (answered) return;
+    answered = true;
+
+    const correctIndex = currentQuestion.correct;
+    const buttons = document.querySelectorAll(".option-btn");
+    buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === correctIndex) b.classList.add("correct");
+        else if (i === index && i !== correctIndex) b.classList.add("wrong");
+    });
+
+    const isCorrect = index === correctIndex;
+    const resultArea = document.getElementById("resultArea");
+
+    if (isCorrect) {
+        correctAnswersCount++;
+        document.getElementById("correctCount").textContent = correctAnswersCount;
+
+        // إضافة نقطة
+        const pointsToAdd = 1;
+        const newPoints = (userData.points || 0) + pointsToAdd;
+        const newCorrect = (userData.correctAnswers || 0) + 1;
+
+        // رفع اللفل كل 5 إجابات صحيحة
+        let newLevel = userData.levelQuiz || 1;
+        if (newCorrect % 5 === 0) {
+            newLevel++;
+        }
+
+        await updateDoc(doc(db, "users", currentUser.uid), {
+            points: newPoints,
+            correctAnswers: newCorrect,
+            levelQuiz: newLevel
+        });
+
+        userData.points = newPoints;
+        userData.correctAnswers = newCorrect;
+        userData.levelQuiz = newLevel;
+
+        document.getElementById("userPoints").textContent = newPoints;
+        document.getElementById("levelNum").textContent = newLevel;
+
+        resultArea.innerHTML = `
+            <div class="result-msg correct">✅ صح! +1 نقطة</div>
+            <button class="next-btn" onclick="window.nextQuestion()">السؤال التالي ←</button>
+        `;
+    } else {
+        resultArea.innerHTML = `
+            <div class="result-msg wrong">❌ غلط! الإجابة الصحيحة: ${currentQuestion.options[correctIndex]}</div>
+            <button class="next-btn" onclick="window.nextQuestion()">السؤال التالي ←</button>
+        `;
+    }
+};
+
+window.nextQuestion = function() {
+    if (questions.length === 0) {
+        // إعادة تحميل الأسئلة من جديد
+        loadQuestions();
+        return;
+    }
+    nextQuestion();
+};
+</script>
+</body>
+  </html>
