@@ -52,6 +52,31 @@ body {
     0%,100% { opacity: .2; transform: scale(.7); }
     50% { opacity: 1; transform: scale(1.5); }
 }
+
+/* شاشة التحميل */
+#loading-screen {
+    position: fixed;
+    inset: 0;
+    background: #160d2d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 9999;
+    color: #ff9b38;
+    font-size: 18px;
+    font-weight: 800;
+}
+#loading-screen .icon {
+    font-size: 50px;
+    margin-bottom: 15px;
+    animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+}
+
 .login-container {
     min-height: 100vh;
     display: flex;
@@ -236,10 +261,17 @@ body {
 </style>
 </head>
 <body>
+
+<!-- شاشة التحميل -->
+<div id="loading-screen">
+    <div class="icon">🚀</div>
+    <div>جاري التحميل...</div>
+</div>
+
 <div class="background"></div>
 <div class="stars" id="stars"></div>
 
-<div class="login-container" id="login">
+<div class="login-container" id="login" style="display:none">
     <div class="login-box">
         <div class="logo">ك</div>
         <h1>كنزي</h1>
@@ -380,6 +412,11 @@ async function saveUser(user) {
 onAuthStateChanged(auth, async (user) => {
     const login = document.getElementById("login");
     const app = document.getElementById("app");
+    const loadingScreen = document.getElementById("loading-screen");
+
+    // إخفاء شاشة التحميل بعد ما نتحقق من حالة الدخول
+    if (loadingScreen) loadingScreen.style.display = "none";
+
     if (user) {
         try {
             const userData = await saveUser(user);
@@ -405,4 +442,4 @@ document.getElementById("userName").addEventListener("dblclick", async () => {
 });
 </script>
 </body>
-</html>
+    </html>
