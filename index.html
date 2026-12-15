@@ -53,7 +53,6 @@ body {
     50% { opacity: 1; transform: scale(1.5); }
 }
 
-/* شاشة التحميل */
 #loading-screen {
     position: fixed;
     inset: 0;
@@ -149,7 +148,7 @@ body {
 }
 #app {
     display: none;
-    padding-bottom: 120px; /* زيادة المساحة السفلية عشان الشارة ما تغطي */
+    padding-bottom: 120px;
 }
 .topbar {
     display: flex;
@@ -219,8 +218,6 @@ body {
 }
 .menu-card h3 { font-size: 15px; }
 .menu-card p { font-size: 11px; color: #c9bbdb; margin-top: 5px; }
-
-/* القائمة السفلية - رفعناها فوق شارة Netlify */
 .bottom-nav {
     position: fixed;
     bottom: 0; left: 0; right: 0;
@@ -247,7 +244,6 @@ body {
 }
 .bottom-nav a:hover,
 .bottom-nav a.active { color: var(--orange); }
-
 .logout {
     background: transparent;
     color: #ff8caa;
@@ -257,17 +253,7 @@ body {
     cursor: pointer;
     font-family: inherit;
 }
-
-/* إخفاء شارة Netlify نهائياً (CSS + JavaScript) */
-iframe[src*="netlify"],
-div[class*="netlify"],
-a[href*="netlify"],
-a[href*="netlify.com"],
-[data-netlify],
-.netlify-badge,
-a[href*="netlify"][target="_blank"],
-#netlify-badge,
-.netlify-deploy-badge {
+iframe[src*="netlify"], div[class*="netlify"], a[href*="netlify"], a[href*="netlify.com"], [data-netlify], .netlify-badge, a[href*="netlify"][target="_blank"] {
     display: none !important;
     visibility: hidden !important;
     opacity: 0 !important;
@@ -277,7 +263,6 @@ a[href*="netlify"][target="_blank"],
     position: absolute !important;
     left: -9999px !important;
 }
-
 @media(max-width:380px) {
     .bottom-nav a { font-size: 9px; }
     .bottom-nav a span { font-size: 17px; }
@@ -286,7 +271,6 @@ a[href*="netlify"][target="_blank"],
 </head>
 <body>
 
-<!-- شاشة التحميل -->
 <div id="loading-screen">
     <div class="icon">🚀</div>
     <div>جاري التحميل...</div>
@@ -366,7 +350,14 @@ a[href*="netlify"][target="_blank"],
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithRedirect,
+    getRedirectResult,
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -398,11 +389,22 @@ document.getElementById("googleLogin").addEventListener("click", async () => {
     const message = document.getElementById("message");
     message.textContent = "جاري تسجيل الدخول...";
     try {
-        await signInWithPopup(auth, provider);
+        await signInWithRedirect(auth, provider);
     } catch (error) {
         console.error(error);
         message.textContent = "تعذر تسجيل الدخول، حاول مجدداً.";
     }
+});
+
+// معالجة العودة من صفحة جوجل
+getRedirectResult(auth).then((result) => {
+    if (result && result.user) {
+        console.log("تم تسجيل الدخول بنجاح:", result.user.email);
+    }
+}).catch((error) => {
+    console.error("خطأ في العودة:", error);
+    const message = document.getElementById("message");
+    if (message) message.textContent = "تعذر تسجيل الدخول، حاول مجدداً.";
 });
 
 async function saveUser(user) {
@@ -464,7 +466,6 @@ document.getElementById("userName").addEventListener("dblclick", async () => {
     }
 });
 
-// حذف شارة Netlify إذا ظهرت ديناميكياً
 const observer = new MutationObserver(() => {
     document.querySelectorAll('a[href*="netlify"], iframe[src*="netlify"], div[class*="netlify"]').forEach(el => el.remove());
 });
