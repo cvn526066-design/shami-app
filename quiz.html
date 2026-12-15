@@ -275,13 +275,12 @@ body {
     <a href="profile.html"><span>👤</span>حسابي</a>
 </nav>
 
-<!-- استدعاء ملف الأسئلة -->
-<script type="module" src="questions.js"></script>
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, updateDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {
+    getFirestore, doc, getDoc, updateDoc, collection, getDocs, writeBatch
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyCy_SB_Xc-5kcfnnYI0H1cf9-qRgi8CXpM",
@@ -295,6 +294,14 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+
+// تصدير Firebase للاستخدام في questions.js
+window.auth = auth;
+window.db = db;
+window.writeBatch = writeBatch;
+window.docFn = doc;
+window.collectionFn = collection;
+window.getDocs = getDocs;
 
 const ADMIN_EMAIL = "cvn3443@gmail.com";
 
@@ -376,7 +383,6 @@ function showEmpty() {
             await window.seedAllQuestions();
             btn.disabled = false;
             btn.textContent = "➕ إضافة 400 سؤال (أدمن)";
-            // إعادة تحميل الأسئلة
             await loadQuestions();
         });
     }
@@ -469,5 +475,9 @@ window.nextQuestion = function() {
     nextQuestion();
 };
 </script>
+
+<!-- استدعاء ملف الأسئلة (بعد تهيئة Firebase) -->
+<script type="module" src="questions.js"></script>
+
 </body>
 </html>
