@@ -21,17 +21,8 @@ body {
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
 }
-.container {
-    max-width: 500px;
-    margin: auto;
-    padding: 22px 16px;
-}
-.header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-}
+.container { max-width: 500px; margin: auto; padding: 22px 16px; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
 .header h2 { font-size: 23px; font-weight: 900; }
 .home-btn {
     text-decoration: none;
@@ -102,10 +93,7 @@ body {
     font-weight: 900;
     cursor: pointer;
 }
-.qr-section {
-    text-align: center;
-    margin-top: 15px;
-}
+.qr-section { text-align: center; margin-top: 15px; }
 .qr-section img {
     width: 200px;
     height: 200px;
@@ -114,11 +102,7 @@ body {
     padding: 10px;
     object-fit: contain;
 }
-.qr-label {
-    color: #ffcf92;
-    font-size: 12px;
-    margin-top: 8px;
-}
+.qr-label { color: #ffcf92; font-size: 12px; margin-top: 8px; }
 .rate-box {
     display: flex;
     justify-content: center;
@@ -274,16 +258,13 @@ iframe[src*="netlify"], div[class*="netlify"], a[href*="netlify"], a[href*="netl
             <div class="wallet-number" id="walletNumber">69a4cdb5d727dcd6eee997b8170d89b9</div>
             <button class="copy-btn" id="copyBtn">📋 نسخ رقم الحساب</button>
         </div>
-
         <div class="qr-section">
             <img src="shamcash-qr.png" alt="باركود شام كاش">
             <div class="qr-label">📱 امسح الباركود للتحويل السريع</div>
         </div>
-
         <div class="rate-box">
             💎 <strong>1$ = 100 نقطة</strong>
         </div>
-
         <div class="notice">
             ⚠️ الحد الأدنى للإيداع هو 1 دولار.
             بعد تحويل المبلغ عبر شام كاش، أدخل المبلغ ورقم عملية التحويل ثم أرسل الطلب.
@@ -339,7 +320,7 @@ import {
 
 const firebaseConfig = {
     apiKey: "AIzaSyCy_SB_Xc-5kcfnnYI0H1cf9-qRgi8CXpM",
-    authDomain: "abu-iskender.firebaseapp.com",
+    authDomain: "kunzi-sy.netlify.app",
     projectId: "abu-iskender",
     storageBucket: "abu-iskender.firebasestorage.app",
     messagingSenderId: "74095890079",
@@ -546,4 +527,4 @@ const observer = new MutationObserver(() => {
 observer.observe(document.body, { childList: true, subtree: true });
 </script>
 </body>
-  </html>
+</html>
