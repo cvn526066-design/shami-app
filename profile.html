@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حسابي | كنزي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Cairo', sans-serif;
+    color: white;
+    min-height: 100vh;
+    background: linear-gradient(-45deg, #170b36, #32105e, #50146c, #201044);
+    background-size: 400% 400%;
+    animation: gradient 12s ease infinite;
+    padding-bottom: 100px;
+}
+@keyframes gradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+.container {
+    max-width: 500px;
+    margin: auto;
+    padding: 25px 18px;
+}
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+.header h2 { font-size: 23px; font-weight: 900; }
+.back {
+    text-decoration: none;
+    color: white;
+    background: #ffffff18;
+    border: 1px solid #ffffff25;
+    padding: 8px 15px;
+    border-radius: 12px;
+    font-size: 13px;
+}
+.card {
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-radius: 22px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 30px #00000020;
+}
+.profile {
+    text-align: center;
+    padding-top: 30px;
+}
+.avatar {
+    width: 115px;
+    height: 115px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #ff9b42;
+    box-shadow: 0 0 15px #ff8b42, 0 0 35px #ec55b9;
+    margin-bottom: 15px;
+    background: #ffffff20;
+}
+.name { font-size: 23px; font-weight: 900; }
+.email {
+    color: #d6c5eb;
+    font-size: 13px;
+    margin-top: 4px;
+    direction: ltr;
+    overflow-wrap: anywhere;
+}
+.uid {
+    color: #b9a6d4;
+    font-size: 10px;
+    margin-top: 10px;
+    direction: ltr;
+    overflow-wrap: anywhere;
+}
+.section-title {
+    font-size: 17px;
+    font-weight: 900;
+    margin-bottom: 17px;
+}
+.points-box {
+    text-align: center;
+    background: linear-gradient(135deg, #ff9d38, #f052a6);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 5px 25px #f052a650;
+}
+.points-label { font-size: 14px; font-weight: 700; }
+.points-number { font-size: 42px; font-weight: 900; line-height: 1.5; }
+.points-icon { font-size: 23px; }
+.level-item { margin-bottom: 20px; }
+.level-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 9px;
+    font-size: 13px;
+    font-weight: 700;
+}
+.progress-bg {
+    height: 12px;
+    background: #ffffff20;
+    border-radius: 20px;
+    overflow: hidden;
+}
+.progress {
+    height: 100%;
+    width: 0%;
+    border-radius: 20px;
+    transition: width 1s ease;
+}
+.questions { background: linear-gradient(90deg,#ff9d38,#ffca67); }
+.games { background: linear-gradient(90deg,#ed55b6,#ff86c8); }
+.bets { background: linear-gradient(90deg,#8d75ff,#c3a2ff); }
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+.stat {
+    text-align: center;
+    background: #ffffff0c;
+    border-radius: 16px;
+    padding: 17px 8px;
+}
+.stat-icon { font-size: 24px; }
+.stat-number { font-size: 24px; font-weight: 900; color: #ffae59; }
+.stat-label { font-size: 12px; color: #d9cbea; }
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #ffffff15;
+    font-size: 13px;
+}
+.info-row:last-child { border: none; }
+.info-value {
+    color: #ffbd75;
+    font-weight: 700;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.logout {
+    width: 100%;
+    border: none;
+    padding: 15px;
+    border-radius: 15px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    color: white;
+    cursor: pointer;
+    background: linear-gradient(135deg,#ed477e,#ff754b);
+    box-shadow: 0 5px 20px #ed477e40;
+    margin-top: 5px;
+}
+.logout:active { transform: scale(.97); }
+.bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; width: 100%;
+    background: rgba(24,10,49,.95);
+    backdrop-filter: blur(15px);
+    border-top: 1px solid #ffffff20;
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 4px;
+    z-index: 100;
+}
+.nav-item {
+    text-decoration: none;
+    color: #a99aba;
+    text-align: center;
+    font-size: 10px;
+    flex: 1;
+}
+.nav-item span { display: block; font-size: 21px; margin-bottom: 2px; }
+.nav-item.active { color: #ffad56; font-weight: 900; }
+.loading {
+    text-align: center;
+    padding: 60px 10px;
+    font-size: 15px;
+    color: #ffbd75;
+}
+#error {
+    display: none;
+    text-align: center;
+    color: #ff9a9a;
+    padding: 20px;
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="mainContent" style="display:none">
+
+    <div class="header">
+        <h2>👤 حسابي</h2>
+        <a href="index.html" class="back">⌂ الرئيسية</a>
+    </div>
+
+    <div class="card profile">
+        <img id="userPhoto" class="avatar"
+             src="https://placehold.co/150x150/32105e/ffffff?text=User"
+             alt="صورة المستخدم">
+        <div class="name" id="userName">...</div>
+        <div class="email" id="userEmail">...</div>
+        <div class="uid" id="userUID">...</div>
+    </div>
+
+    <div class="card">
+        <div class="points-box">
+            <div class="points-icon">🏆</div>
+            <div class="points-label">إجمالي نقاطك</div>
+            <div class="points-number" id="totalPoints">0</div>
+            <div class="points-label">استمر بالتقدم نحو القمة!</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-title">⭐ مستوياتك</div>
+        <div class="level-item">
+            <div class="level-info">
+                <span>📚 مستوى الأسئلة</span>
+                <span id="questionsLevel">المستوى 1</span>
+            </div>
+            <div class="progress-bg">
+                <div class="progress questions" id="questionsProgress"></div>
+            </div>
+        </div>
+        <div class="level-item">
+            <div class="level-info">
+                <span>🎮 مستوى الألعاب</span>
+                <span id="gamesLevel">المستوى 1</span>
+            </div>
+            <div class="progress-bg">
+                <div class="progress games" id="gamesProgress"></div>
+            </div>
+        </div>
+        <div class="level-item" style="margin-bottom:0">
+            <div class="level-info">
+                <span>🎲 مستوى الرهانات</span>
+                <span id="betsLevel">المستوى 1</span>
+            </div>
+            <div class="progress-bg">
+                <div class="progress bets" id="betsProgress"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-title">📊 إحصائيات الحساب</div>
+        <div class="stats-grid">
+            <div class="stat">
+                <div class="stat-icon">✅</div>
+                <div class="stat-number" id="correctAnswers">0</div>
+                <div class="stat-label">الإجابات الصحيحة</div>
+            </div>
+            <div class="stat">
+                <div class="stat-icon">💎</div>
+                <div class="stat-number" id="totalPointsSmall">0</div>
+                <div class="stat-label">مجموع النقاط</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-title">ℹ️ معلومات الحساب</div>
+        <div class="info-row">
+            <span>📅 تاريخ التسجيل</span>
+            <span class="info-value" id="createdAt">غير متوفر</span>
+        </div>
+        <div class="info-row">
+            <span>🆔 معرّف الحساب</span>
+            <span class="info-value">Google / Firebase</span>
+        </div>
+    </div>
+
+    <button class="logout" id="logoutBtn">🚪 تسجيل الخروج</button>
+
+</div>
+
+<div class="loading" id="loading">⏳ جاري تحميل بيانات حسابك...</div>
+<div id="error"></div>
+
+<nav class="bottom-nav">
+    <a href="index.html" class="nav-item"><span>🏠</span>الرئيسية</a>
+    <a href="quiz.html" class="nav-item"><span>🧠</span>الأسئلة</a>
+    <a href="games.html" class="nav-item"><span>🎮</span>الألعاب</a>
+    <a href="betting.html" class="nav-item"><span>🎲</span>الرهانات</a>
+    <a href="profile.html" class="nav-item active"><span>👤</span>حسابي</a>
+</nav>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCy_SB_Xc-5kcfnnYI0H1cf9-qRgi8CXpM",
+    authDomain: "abu-iskender.firebaseapp.com",
+    projectId: "abu-iskender",
+    storageBucket: "abu-iskender.firebasestorage.app",
+    messagingSenderId: "74095890079",
+    appId: "1:74095890079:web:04b77251ac93bcac371caa"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+
+function showError(message) {
+    $("loading").style.display = "none";
+    $("mainContent").style.display = "none";
+    $("error").style.display = "block";
+    $("error").textContent = message;
+}
+
+// حساب نسبة تقدم شريط اللفل (كل 5 نقاط = لفل جديد)
+function calcProgress(correctCount) {
+    const withinLevel = (correctCount || 0) % 5;
+    return (withinLevel / 5) * 100;
+}
+
+function setLevel(type, level, progress) {
+    const safeLevel = Math.max(1, Number(level) || 1);
+    const safeProgress = Math.min(100, Math.max(0, Number(progress) || 0));
+    $(type + "Level").textContent = "المستوى " + safeLevel;
+    $(type + "Progress").style.width = safeProgress + "%";
+}
+
+async function loadUser(user) {
+    try {
+        const userRef = doc(db, "users", user.uid);
+        const snapshot = await getDoc(userRef);
+
+        if (!snapshot.exists()) {
+            showError("لم يتم العثور على بيانات حسابك.");
+            return;
+        }
+
+        const data = snapshot.data();
+
+        $("userName").textContent = data.name || user.displayName || "مستخدم كنزي";
+        $("userEmail").textContent = data.email || user.email || "غير متوفر";
+        $("userUID").textContent = "UID: " + user.uid;
+        $("userPhoto").src = data.photo || user.photoURL || "https://placehold.co/150x150/32105e/ffffff?text=User";
+
+        const points = Number(data.points ?? 0);
+        $("totalPoints").textContent = points.toLocaleString("en-US");
+        $("totalPointsSmall").textContent = points.toLocaleString("en-US");
+
+        // اللفلات من الحقول الصح
+        setLevel("questions", data.levelQuiz ?? 1, calcProgress(data.correctAnswers));
+        setLevel("games", data.levelGames ?? 1, 0);
+        setLevel("bets", data.levelBetting ?? 1, 0);
+
+        $("correctAnswers").textContent = Number(data.correctAnswers ?? 0).toLocaleString("en-US");
+
+        const dateValue = data.createdAt || user.metadata.creationTime;
+        if (dateValue) {
+            const date = dateValue.toDate ? dateValue.toDate() : new Date(dateValue);
+            $("createdAt").textContent = isNaN(date.getTime())
+                ? "غير متوفر"
+                : date.toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" });
+        } else {
+            $("createdAt").textContent = "غير متوفر";
+        }
+
+        $("loading").style.display = "none";
+        $("mainContent").style.display = "block";
+
+    } catch (error) {
+        console.error("Profile Error:", error);
+        showError("حدث خطأ أثناء تحميل بيانات الحساب.");
+    }
+}
+
+onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+        window.location.replace("index.html");
+        return;
+    }
+    await loadUser(user);
+});
+
+$("logoutBtn").addEventListener("click", async () => {
+    const confirmed = confirm("هل أنت متأكد أنك تريد تسجيل الخروج؟");
+    if (!confirmed) return;
+    try {
+        await signOut(auth);
+        window.location.replace("index.html");
+    } catch (error) {
+        console.error(error);
+        alert("تعذر تسجيل الخروج، حاول مرة أخرى.");
+    }
+});
+</script>
+
+</body>
+  </html>
