@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة الإدارة | كنزي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Cairo', sans-serif;
+    color: white;
+    min-height: 100vh;
+    padding-bottom: 105px;
+    background: linear-gradient(-45deg,#170b36,#32105e,#50146c,#201044);
+    background-size: 400% 400%;
+    animation: gradient 12s ease infinite;
+}
+@keyframes gradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+.container { max-width: 650px; margin: auto; padding: 22px 15px; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.header h2 { font-size: 22px; font-weight: 900; }
+.admin-badge {
+    background: linear-gradient(135deg,#ff9b38,#ee50a8);
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 900;
+}
+.card {
+    background: rgba(255,255,255,.09);
+    border: 1px solid rgba(255,255,255,.15);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-radius: 19px;
+    padding: 17px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 30px #00000020;
+}
+.welcome { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.welcome h3 { font-size: 17px; font-weight: 900; }
+.welcome p { color: #d4c0e9; font-size: 11px; }
+.admin-icon { font-size: 35px; }
+.summary-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 11px; margin-bottom: 19px; }
+.summary { background: #ffffff12; border: 1px solid #ffffff15; padding: 14px 8px; border-radius: 15px; text-align: center; }
+.summary-icon { font-size: 23px; }
+.summary-number { font-size: 25px; font-weight: 900; color: #ffb05c; }
+.summary-label { color: #d7c6e8; font-size: 11px; }
+.tabs { display: flex; gap: 7px; overflow-x: auto; padding: 3px 0 12px; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex-shrink: 0; border: 1px solid #ffffff20; background: #ffffff12; color: white; padding: 10px 13px; border-radius: 12px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
+.tab.active { background: linear-gradient(135deg,#ff9c3c,#ec4fa8); border-color: transparent; }
+.section-title { font-size: 17px; font-weight: 900; margin-bottom: 13px; }
+.request-card { background: #ffffff0d; border: 1px solid #ffffff18; border-radius: 15px; padding: 15px; margin-bottom: 13px; }
+.request-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 13px; }
+.request-name { font-size: 14px; font-weight: 900; overflow-wrap: anywhere; }
+.request-email { color: #c9b5dc; font-size: 11px; direction: ltr; text-align: right; overflow-wrap: anywhere; }
+.status { padding: 5px 10px; border-radius: 20px; font-size: 10px; font-weight: 900; white-space: nowrap; }
+.pending { color: #ffd45b; background: #ffd45b20; }
+.approved { color: #64efa7; background: #64efa720; }
+.rejected { color: #ff8585; background: #ff858520; }
+.request-data { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; margin-bottom: 13px; }
+.data-item { background: #ffffff09; padding: 9px; border-radius: 10px; min-width: 0; }
+.data-label { color: #bca9d0; font-size: 10px; }
+.data-value { color: #ffbd75; font-weight: 800; overflow-wrap: anywhere; }
+.tx { direction: ltr; text-align: right; font-size: 11px; }
+.request-date { font-size: 10px; color: #c7b4d9; margin-bottom: 12px; }
+.actions { display: flex; gap: 9px; }
+.action-btn { flex: 1; padding: 11px 5px; border: none; border-radius: 11px; font-family: inherit; font-size: 12px; font-weight: 900; color: white; cursor: pointer; }
+.approve-btn { background: linear-gradient(135deg,#20c879,#10965d); }
+.reject-btn { background: linear-gradient(135deg,#ff565e,#dc304d); }
+.action-btn:disabled { opacity: .5; cursor: not-allowed; }
+.user-card { background: #ffffff0d; border: 1px solid #ffffff18; padding: 14px; border-radius: 15px; margin-bottom: 12px; }
+.user-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.user-name { font-size: 14px; font-weight: 900; }
+.user-email { font-size: 10px; color: #cbb9df; direction: ltr; text-align: right; overflow-wrap: anywhere; }
+.user-info { font-size: 11px; color: #ffbd75; line-height: 2; overflow-wrap: anywhere; }
+.add-points-btn { width: 100%; border: none; border-radius: 11px; background: linear-gradient(135deg,#ff9b38,#ec50a7); color: white; font-family: inherit; font-size: 12px; font-weight: 900; padding: 11px; margin-top: 10px; cursor: pointer; }
+.message { display: none; padding: 12px; border-radius: 12px; text-align: center; font-size: 12px; margin-bottom: 13px; line-height: 1.8; }
+.message.success { display: block; background: #19c77c20; border: 1px solid #19c77c70; color: #80ffc0; }
+.message.error { display: block; background: #ff454520; border: 1px solid #ff454570; color: #ffaaaa; }
+.empty { text-align: center; padding: 35px 10px; color: #c9b8dc; font-size: 13px; }
+.loading { text-align: center; padding: 50px 10px; color: #ffbd75; }
+.refresh-btn { background: #ffffff15; border: 1px solid #ffffff20; color: white; font-family: inherit; padding: 8px 12px; border-radius: 10px; font-size: 11px; cursor: pointer; }
+.bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; width: 100%;
+    background: rgba(24,10,49,.96);
+    backdrop-filter: blur(15px);
+    border-top: 1px solid #ffffff20;
+    display: flex;
+    justify-content: space-around;
+    padding: 9px 3px 55px;
+    z-index: 100;
+}
+.nav-item { text-decoration: none; color: #a99aba; text-align: center; font-size: 10px; flex: 1; }
+.nav-item span { display: block; font-size: 21px; margin-bottom: 2px; }
+iframe[src*="netlify"], div[class*="netlify"], a[href*="netlify"], a[href*="netlify.com"], [data-netlify], .netlify-badge {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    pointer-events: none !important;
+    position: absolute !important;
+    left: -9999px !important;
+}
+@media(max-width:380px) {
+    .tab { padding: 9px 10px; font-size: 10px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="mainContent" style="display:none">
+    <div class="header">
+        <h2>🛡️ لوحة كنزي</h2>
+        <span class="admin-badge">ADMIN 👑</span>
+    </div>
+
+    <div class="card welcome">
+        <div>
+            <h3>مرحباً أيها المدير 👋</h3>
+            <p id="adminEmail">cvn3443@gmail.com</p>
+        </div>
+        <div class="admin-icon">👑</div>
+    </div>
+
+    <div class="summary-grid">
+        <div class="summary">
+            <div class="summary-icon">⏳</div>
+            <div class="summary-number" id="pendingCount">0</div>
+            <div class="summary-label">طلبات معلقة</div>
+        </div>
+        <div class="summary">
+            <div class="summary-icon">✅</div>
+            <div class="summary-number" id="approvedCount">0</div>
+            <div class="summary-label">طلبات مقبولة</div>
+        </div>
+        <div class="summary">
+            <div class="summary-icon">❌</div>
+            <div class="summary-number" id="rejectedCount">0</div>
+            <div class="summary-label">طلبات مرفوضة</div>
+        </div>
+        <div class="summary">
+            <div class="summary-icon">👥</div>
+            <div class="summary-number" id="usersCount">0</div>
+            <div class="summary-label">المستخدمون</div>
+        </div>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <div class="tabs">
+        <button class="tab active" data-tab="pending">⏳ المعلقة</button>
+        <button class="tab" data-tab="approved">✅ المقبولة</button>
+        <button class="tab" data-tab="rejected">❌ المرفوضة</button>
+        <button class="tab" data-tab="users">👥 المستخدمون</button>
+    </div>
+
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:13px">
+            <div class="section-title" id="sectionTitle">⏳ الطلبات المعلقة</div>
+            <button class="refresh-btn" id="refreshBtn">🔄 تحديث</button>
+        </div>
+        <div id="content">
+            <div class="loading">⏳ جاري تحميل البيانات...</div>
+        </div>
+    </div>
+</div>
+
+<div class="loading" id="loading">⏳ جاري التحقق من صلاحيات الإدارة...</div>
+<div class="empty" id="unauthorized" style="display:none">
+    🚫 غير مصرح لك بالدخول إلى لوحة الإدارة.
+    <p style="margin-top:8px">سيتم تحويلك إلى الصفحة الرئيسية...</p>
+</div>
+<div class="empty" id="pageError" style="display:none"></div>
+
+<nav class="bottom-nav">
+    <a href="index.html" class="nav-item"><span>🏠</span>الرئيسية</a>
+    <a href="quiz.html" class="nav-item"><span>🧠</span>الأسئلة</a>
+    <a href="games.html" class="nav-item"><span>🎮</span>الألعاب</a>
+    <a href="betting.html" class="nav-item"><span>🎲</span>الرهانات</a>
+    <a href="profile.html" class="nav-item"><span>👤</span>حسابي</a>
+</nav>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+    getFirestore, collection, doc, getDocs, runTransaction
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCy_SB_Xc-5kcfnnYI0H1cf9-qRgi8CXpM",
+    authDomain: "abu-iskender.firebaseapp.com",
+    projectId: "abu-iskender",
+    storageBucket: "abu-iskender.firebasestorage.app",
+    messagingSenderId: "74095890079",
+    appId: "1:74095890079:web:04b77251ac93bcac371caa"
+};
+
+const ADMIN_EMAIL = "cvn3443@gmail.com";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+let currentTab = "pending";
+let deposits = [];
+let users = [];
+let isAdmin = false;
+
+function showMessage(message, type) {
+    const box = $("message");
+    box.textContent = message;
+    box.className = "message " + type;
+    window.scrollTo({top: 0, behavior: "smooth"});
+    setTimeout(() => { box.className = "message"; }, 4000);
+}
+
+function formatNumber(number) {
+    return Number(number || 0).toLocaleString("en-US");
+}
+
+function formatDate(timestamp) {
+    if (!timestamp) return "غير متوفر";
+    try {
+        const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+        if (isNaN(date.getTime())) return "غير متوفر";
+        return date.toLocaleString("ar-EG");
+    } catch {
+        return "غير متوفر";
+    }
+}
+
+function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+    element.className = className;
+    element.textContent = text ?? "";
+    return element;
+}
+
+async function loadAllData() {
+    $("content").innerHTML = '<div class="loading">⏳ جاري تحميل البيانات...</div>';
+    try {
+        const [depositSnapshot, usersSnapshot] = await Promise.all([
+            getDocs(collection(db, "deposits")),
+            getDocs(collection(db, "users"))
+        ]);
+        deposits = depositSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        users = usersSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        deposits.sort((a, b) => {
+            const dateA = a.createdAt?.toMillis?.() || 0;
+            const dateB = b.createdAt?.toMillis?.() || 0;
+            return dateB - dateA;
+        });
+        updateStatistics();
+        renderTab();
+    } catch (error) {
+        console.error(error);
+        $("content").textContent = "تعذر تحميل البيانات. تحقق من صلاحيات Firestore.";
+    }
+}
+
+function updateStatistics() {
+    $("pendingCount").textContent = deposits.filter(d => d.status === "pending").length;
+    $("approvedCount").textContent = deposits.filter(d => d.status === "approved").length;
+    $("rejectedCount").textContent = deposits.filter(d => d.status === "rejected").length;
+    $("usersCount").textContent = users.length;
+}
+
+document.querySelectorAll(".tab").forEach(button => {
+    button.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(btn => btn.classList.remove("active"));
+        button.classList.add("active");
+        currentTab = button.dataset.tab;
+        renderTab();
+    });
+});
+
+function renderTab() {
+    const content = $("content");
+    content.replaceChildren();
+    const titles = {
+        pending: "⏳ الطلبات المعلقة",
+        approved: "✅ الطلبات المقبولة",
+        rejected: "❌ الطلبات المرفوضة",
+        users: "👥 إدارة المستخدمين"
+    };
+    $("sectionTitle").textContent = titles[currentTab];
+
+    if (currentTab === "users") {
+        renderUsers();
+        return;
+    }
+
+    const filtered = deposits.filter(item => item.status === currentTab);
+    if (!filtered.length) {
+        content.appendChild(createElement("div", "empty", "📭 لا توجد طلبات في هذا القسم"));
+        return;
+    }
+
+    filtered.forEach(item => {
+        content.appendChild(createDepositCard(item));
+    });
+}
+
+function createDepositCard(item) {
+    const card = createElement("div", "request-card");
+    const header = createElement("div", "request-header");
+    const userInfo = document.createElement("div");
+    userInfo.append(
+        createElement("div", "request-name", item.userName || "مستخدم كنزي"),
+        createElement("div", "request-email", item.userEmail || "بدون إيميل")
+    );
+
+    const statusNames = {
+        pending: ["قيد المراجعة", "pending"],
+        approved: ["مقبول", "approved"],
+        rejected: ["مرفوض", "rejected"]
+    };
+    const info = statusNames[item.status] || ["غير معروف", "pending"];
+    const badge = createElement("span", "status " + info[1], info[0]);
+    header.append(userInfo, badge);
+    card.appendChild(header);
+
+    const amount = Number(item.amount || 0);
+    const points = amount * 100;
+    const dataGrid = document.createElement("div");
+    dataGrid.className = "request-data";
+
+    const fields = [
+        ["💵 المبلغ", "$" + formatNumber(amount)],
+        ["💎 النقاط", formatNumber(points)],
+        ["🔢 رقم العملية", item.txId || "غير متوفر"]
+    ];
+
+    fields.forEach(([label, value]) => {
+        const box = createElement("div", "data-item");
+        box.append(
+            createElement("div", "data-label", label),
+            createElement("div", label.includes("رقم العملية") ? "data-value tx" : "data-value", value)
+        );
+        dataGrid.appendChild(box);
+    });
+    card.appendChild(dataGrid);
+    card.appendChild(createElement("div", "request-date", "📅 " + formatDate(item.createdAt)));
+
+    if (item.status === "pending") {
+        const actions = createElement("div", "actions");
+        const approve = createElement("button", "action-btn approve-btn", "✓ موافقة");
+        const reject = createElement("button", "action-btn reject-btn", "✕ رفض");
+        approve.type = "button";
+        reject.type = "button";
+        approve.addEventListener("click", () => { processDeposit(item, "approved", approve, reject); });
+        reject.addEventListener("click", () => { processDeposit(item, "rejected", approve, reject); });
+        actions.append(approve, reject);
+        card.appendChild(actions);
+    }
+    return card;
+}
+
+async function processDeposit(item, newStatus, approveBtn, rejectBtn) {
+    if (!isAdmin) return;
+    const actionText = newStatus === "approved" ? "الموافقة" : "الرفض";
+    if (!confirm("هل أنت متأكد من " + actionText + " على هذا الطلب؟")) return;
+
+    approveBtn.disabled = true;
+    rejectBtn.disabled = true;
+
+    try {
+        const depositRef = doc(db, "deposits", item.id);
+        const userRef = doc(db, "users", item.userId);
+
+        await runTransaction(db, async (transaction) => {
+            const depositSnap = await transaction.get(depositRef);
+            if (!depositSnap.exists()) throw new Error("الطلب غير موجود.");
+            if (depositSnap.data().status !== "pending") throw new Error("تمت معالجة هذا الطلب مسبقاً.");
+
+            if (newStatus === "approved") {
+                const userSnap = await transaction.get(userRef);
+                if (!userSnap.exists()) throw new Error("حساب المستخدم غير موجود.");
+                const amount = Number(depositSnap.data().amount);
+                if (!Number.isFinite(amount) || amount < 1) throw new Error("مبلغ الإيداع غير صالح.");
+                const reward = amount * 100;
+                const userData = userSnap.data();
+                const oldPoints = Number(userData.points || 0);
+                const oldTotal = Number(userData.totalPoints ?? oldPoints);
+                transaction.update(userRef, {
+                    points: oldPoints + reward,
+                    totalPoints: oldTotal + reward
+                });
+            }
+
+            transaction.update(depositRef, { status: newStatus });
+        });
+
+        showMessage(
+            newStatus === "approved"
+                ? "✅ تمت الموافقة! وتمت إضافة النقاط للمستخدم."
+                : "❌ تم الرفض!",
+            "success"
+        );
+        await loadAllData();
+    } catch (error) {
+        console.error(error);
+        showMessage(error.message || "حدث خطأ أثناء معالجة الطلب.", "error");
+        approveBtn.disabled = false;
+        rejectBtn.disabled = false;
+    }
+}
+
+function renderUsers() {
+    const content = $("content");
+    if (!users.length) {
+        content.appendChild(createElement("div", "empty", "لا يوجد مستخدمون"));
+        return;
+    }
+
+    users.forEach(user => {
+        const card = createElement("div", "user-card");
+        const top = createElement("div", "user-top");
+        const identity = document.createElement("div");
+        identity.append(
+            createElement("div", "user-name", user.displayName || user.name || "مستخدم كنزي"),
+            createElement("div", "user-email", user.email || "بدون إيميل")
+        );
+        top.appendChild(identity);
+        card.appendChild(top);
+
+        const points = Number(user.points ?? user.totalPoints ?? 0);
+        const level = user.level ?? user.questionsLevel ?? 1;
+
+        const details = [
+            "💎 النقاط: " + formatNumber(points),
+            "⭐ المستوى: " + level,
+            "📅 التسجيل: " + formatDate(user.createdAt),
+            "🆔 UID: " + user.id
+        ].join("\n");
+
+        const info = createElement("div", "user-info", details);
+        info.style.whiteSpace = "pre-line";
+        card.appendChild(info);
+
+        const addButton = createElement("button", "add-points-btn", "➕ إضافة نقاط لهذا المستخدم");
+        addButton.type = "button";
+        addButton.addEventListener("click", () => { addUserPoints(user, addButton); });
+        card.appendChild(addButton);
+        content.appendChild(card);
+    });
+}
+
+async function addUserPoints(user, button) {
+    if (!isAdmin) return;
+    const input = prompt(
+        "أدخل عدد النقاط المراد إضافتها إلى " +
+        (user.displayName || user.name || user.email)
+    );
+    if (input === null) return;
+    const pointsToAdd = Number(input);
+    if (!Number.isSafeInteger(pointsToAdd) || pointsToAdd <= 0) {
+        showMessage("أدخل عدداً صحيحاً موجباً للنقاط.", "error");
+        return;
+    }
+    if (!confirm("هل تريد إضافة " + formatNumber(pointsToAdd) + " نقطة؟")) return;
+
+    button.disabled = true;
+    button.textContent = "⏳ جاري إضافة النقاط...";
+
+    try {
+        const userRef = doc(db, "users", user.id);
+        await runTransaction(db, async (transaction) => {
+            const userSnap = await transaction.get(userRef);
+            if (!userSnap.exists()) throw new Error("المستخدم غير موجود.");
+            const data = userSnap.data();
+            const oldPoints = Number(data.points || 0);
+            const oldTotal = Number(data.totalPoints ?? oldPoints);
+            transaction.update(userRef, {
+                points: oldPoints + pointsToAdd,
+                totalPoints: oldTotal + pointsToAdd
+            });
+        });
+
+        showMessage("✅ تمت إضافة النقاط بنجاح!", "success");
+        await loadAllData();
+    } catch (error) {
+        console.error(error);
+        showMessage(error.message || "تعذرت إضافة النقاط.", "error");
+        button.disabled = false;
+        button.textContent = "➕ إضافة نقاط لهذا المستخدم";
+    }
+}
+
+$("refreshBtn").addEventListener("click", async () => {
+    if (!isAdmin) return;
+    $("refreshBtn").disabled = true;
+    await loadAllData();
+    $("refreshBtn").disabled = false;
+});
+
+onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+        window.location.replace("index.html");
+        return;
+    }
+
+    if (!user.email || user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+        $("loading").style.display = "none";
+        $("unauthorized").style.display = "block";
+        setTimeout(() => { window.location.replace("index.html"); }, 2500);
+        return;
+    }
+
+    isAdmin = true;
+    $("loading").style.display = "none";
+    $("mainContent").style.display = "block";
+    await loadAllData();
+});
+
+const observer = new MutationObserver(() => {
+    document.querySelectorAll('a[href*="netlify"], iframe[src*="netlify"], div[class*="netlify"]').forEach(el => el.remove());
+});
+observer.observe(document.body, { childList: true, subtree: true });
+</script>
+</body>
+          </html>
