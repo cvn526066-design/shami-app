@@ -471,17 +471,6 @@ window.seedAllQuestions = async function () {
     return;
   }
 
-  const existing = await getDocs(collectionFn(db, "questions"));
-  if (!existing.empty) {
-    alert("توجد أسئلة مسبقاً في قاعدة البيانات. لم تتم الإضافة.");
-    return;
-  }
-
-  if (allQuestions.length !== 400) {
-    alert("خطأ: عدد الأسئلة الحالي هو " + allQuestions.length);
-    return;
-  }
-
   try {
     const batch = writeBatch(db);
     allQuestions.forEach(q => {
