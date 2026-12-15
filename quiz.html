@@ -169,9 +169,7 @@ body {
     padding: 15px;
     margin-bottom: 20px;
 }
-.stat {
-    text-align: center;
-}
+.stat { text-align: center; }
 .stat .num {
     font-size: 22px;
     font-weight: 900;
@@ -215,6 +213,28 @@ body {
     color: white;
     margin-bottom: 10px;
 }
+.seed-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg,#2ecc71,#27ae60);
+    border: none;
+    color: white;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: .3s;
+}
+.seed-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(46,204,113,0.4);
+}
+.seed-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
 </style>
 </head>
 <body>
@@ -255,10 +275,13 @@ body {
     <a href="profile.html"><span>👤</span>حسابي</a>
 </nav>
 
+<!-- استدعاء ملف الأسئلة -->
+<script type="module" src="questions.js"></script>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, updateDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyCy_SB_Xc-5kcfnnYI0H1cf9-qRgi8CXpM",
@@ -272,6 +295,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+
+const ADMIN_EMAIL = "cvn3443@gmail.com";
 
 let currentUser = null;
 let userData = null;
@@ -301,16 +326,17 @@ async function loadUser() {
 
 async function loadQuestions() {
     try {
-        const q = query(collection(db, "questions"));
-        const snap = await getDocs(q);
+        const snap = await getDocs(collection(db, "questions"));
         questions = [];
         snap.forEach(d => {
             questions.push({ id: d.id, ...d.data() });
         });
+
         if (questions.length === 0) {
             showEmpty();
             return;
         }
+
         // خلط الأسئلة
         questions = questions.sort(() => Math.random() - 0.5);
         nextQuestion();
@@ -321,12 +347,39 @@ async function loadQuestions() {
 }
 
 function showEmpty() {
-    document.getElementById("content").innerHTML = `
+    const isAdmin = currentUser && currentUser.email === ADMIN_EMAIL;
+
+    let html = `
         <div class="empty-state">
             <h2>ما في أسئلة بعد 😅</h2>
-            <p>راجع الأدمن لإضافة أسئلة</p>
+            <p>${isAdmin ? 'اضغط على الزر تحت لإضافة 400 سؤال دفعة وحدة.' : 'راجع الأدمن لإضافة أسئلة'}</p>
         </div>
     `;
+
+    if (isAdmin) {
+        html += `
+            <button class="seed-btn" id="seedBtn">➕ إضافة 400 سؤال (أدمن)</button>
+        `;
+    }
+
+    document.getElementById("content").innerHTML = html;
+
+    if (isAdmin) {
+        const btn = document.getElementById("seedBtn");
+        btn.addEventListener("click", async () => {
+            if (!window.seedAllQuestions) {
+                alert("خطأ: ملف الأسئلة (questions.js) لم يتم تحميله بشكل صحيح.");
+                return;
+            }
+            btn.disabled = true;
+            btn.textContent = "جاري الإضافة...";
+            await window.seedAllQuestions();
+            btn.disabled = false;
+            btn.textContent = "➕ إضافة 400 سؤال (أدمن)";
+            // إعادة تحميل الأسئلة
+            await loadQuestions();
+        });
+    }
 }
 
 function nextQuestion() {
@@ -374,12 +427,10 @@ window.answerQuestion = async function(index) {
         correctAnswersCount++;
         document.getElementById("correctCount").textContent = correctAnswersCount;
 
-        // إضافة نقطة
         const pointsToAdd = 1;
         const newPoints = (userData.points || 0) + pointsToAdd;
         const newCorrect = (userData.correctAnswers || 0) + 1;
 
-        // رفع اللفل كل 5 إجابات صحيحة
         let newLevel = userData.levelQuiz || 1;
         if (newCorrect % 5 === 0) {
             newLevel++;
@@ -412,7 +463,6 @@ window.answerQuestion = async function(index) {
 
 window.nextQuestion = function() {
     if (questions.length === 0) {
-        // إعادة تحميل الأسئلة من جديد
         loadQuestions();
         return;
     }
@@ -420,4 +470,4 @@ window.nextQuestion = function() {
 };
 </script>
 </body>
-  </html>
+</html>
