@@ -1,0 +1,11 @@
+[[redirects]]
+  from = "/__/auth/*"
+  to = "https://abu-iskender.firebaseapp.com/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/__/firebase/*"
+  to = "https://abu-iskender.firebaseapp.com/:splat"
+  status = 200
+  force = true
