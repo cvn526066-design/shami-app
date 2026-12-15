@@ -52,7 +52,6 @@ body {
     0%,100% { opacity: .2; transform: scale(.7); }
     50% { opacity: 1; transform: scale(1.5); }
 }
-
 #loading-screen {
     position: fixed;
     inset: 0;
@@ -75,7 +74,6 @@ body {
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.15); }
 }
-
 .login-container {
     min-height: 100vh;
     display: flex;
@@ -362,7 +360,7 @@ import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.
 
 const firebaseConfig = {
     apiKey: "AIzaSyCy_SB_Xc-5kcfnnYI0H1cf9-qRgi8CXpM",
-    authDomain: "abu-iskender.firebaseapp.com",
+    authDomain: "kunzi-sy.netlify.app",
     projectId: "abu-iskender",
     storageBucket: "abu-iskender.firebasestorage.app",
     messagingSenderId: "74095890079",
@@ -396,7 +394,6 @@ document.getElementById("googleLogin").addEventListener("click", async () => {
     }
 });
 
-// معالجة العودة من صفحة جوجل
 getRedirectResult(auth).then((result) => {
     if (result && result.user) {
         console.log("تم تسجيل الدخول بنجاح:", result.user.email);
