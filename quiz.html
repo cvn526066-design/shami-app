@@ -344,7 +344,6 @@ async function loadQuestions() {
             return;
         }
 
-        // خلط الأسئلة
         questions = questions.sort(() => Math.random() - 0.5);
         nextQuestion();
     } catch (e) {
@@ -433,7 +432,13 @@ window.answerQuestion = async function(index) {
         correctAnswersCount++;
         document.getElementById("correctCount").textContent = correctAnswersCount;
 
-        const pointsToAdd = 1;
+        // حساب مضاعف النقاط حسب اللفل
+        const currentLevel = userData.levelQuiz || 1;
+        let multiplier = 1;
+        if (currentLevel >= 5 && currentLevel < 10) multiplier = 2;
+        else if (currentLevel >= 10) multiplier = 3;
+
+        const pointsToAdd = 1 * multiplier;
         const newPoints = (userData.points || 0) + pointsToAdd;
         const newCorrect = (userData.correctAnswers || 0) + 1;
 
@@ -455,8 +460,43 @@ window.answerQuestion = async function(index) {
         document.getElementById("userPoints").textContent = newPoints;
         document.getElementById("levelNum").textContent = newLevel;
 
+        // مكافآت اللفل (هدايا وشارات)
+        let bonusMsg = "";
+        if (newLevel === 5 && !userData.badgeBeginner) {
+            const bonus = 10;
+            await updateDoc(doc(db, "users", currentUser.uid), {
+                badgeBeginner: true,
+                points: userData.points + bonus
+            });
+            userData.points += bonus;
+            userData.badgeBeginner = true;
+            document.getElementById("userPoints").textContent = userData.points;
+            bonusMsg = `<div style="color:#ffb347;font-weight:800;margin-top:10px;">🎉 مبروك! وصلت لفل 5 + شارة المبتدئ + 10 نقاط هدية</div>`;
+        } else if (newLevel === 10 && !userData.badgePro) {
+            const bonus = 50;
+            await updateDoc(doc(db, "users", currentUser.uid), {
+                badgePro: true,
+                points: userData.points + bonus
+            });
+            userData.points += bonus;
+            userData.badgePro = true;
+            document.getElementById("userPoints").textContent = userData.points;
+            bonusMsg = `<div style="color:#ffb347;font-weight:800;margin-top:10px;">🏆 مبروك! وصلت لفل 10 + شارة المحترف + 50 نقطة هدية</div>`;
+        } else if (newLevel === 20 && !userData.badgeLegend) {
+            const bonus = 100;
+            await updateDoc(doc(db, "users", currentUser.uid), {
+                badgeLegend: true,
+                points: userData.points + bonus
+            });
+            userData.points += bonus;
+            userData.badgeLegend = true;
+            document.getElementById("userPoints").textContent = userData.points;
+            bonusMsg = `<div style="color:#ffb347;font-weight:800;margin-top:10px;">👑 مبروك! وصلت لفل 20 + شارة الأسطورة + 100 نقطة هدية</div>`;
+        }
+
         resultArea.innerHTML = `
-            <div class="result-msg correct">✅ صح! +1 نقطة</div>
+            <div class="result-msg correct">✅ صح! +${pointsToAdd} نقطة ${multiplier > 1 ? `(×${multiplier} مضاعف!)` : ''}</div>
+            ${bonusMsg}
             <button class="next-btn" onclick="window.nextQuestion()">السؤال التالي ←</button>
         `;
     } else {
@@ -476,7 +516,6 @@ window.nextQuestion = function() {
 };
 </script>
 
-<!-- استدعاء ملف الأسئلة (بعد تهيئة Firebase) -->
 <script type="module" src="questions.js"></script>
 
 </body>
