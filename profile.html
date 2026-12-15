@@ -172,7 +172,7 @@ body {
     border-top: 1px solid #ffffff20;
     display: flex;
     justify-content: space-around;
-    padding: 10px 4px;
+    padding: 10px 4px 55px;
     z-index: 100;
 }
 .nav-item {
@@ -195,6 +195,16 @@ body {
     text-align: center;
     color: #ff9a9a;
     padding: 20px;
+}
+iframe[src*="netlify"], div[class*="netlify"], a[href*="netlify"], a[href*="netlify.com"], [data-netlify], .netlify-badge {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    pointer-events: none !important;
+    position: absolute !important;
+    left: -9999px !important;
 }
 </style>
 </head>
@@ -306,7 +316,7 @@ import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10
 
 const firebaseConfig = {
     apiKey: "AIzaSyCy_SB_Xc-5kcfnnYI0H1cf9-qRgi8CXpM",
-    authDomain: "abu-iskender.firebaseapp.com",
+    authDomain: "kunzi-sy.netlify.app",
     projectId: "abu-iskender",
     storageBucket: "abu-iskender.firebasestorage.app",
     messagingSenderId: "74095890079",
@@ -326,7 +336,6 @@ function showError(message) {
     $("error").textContent = message;
 }
 
-// حساب نسبة تقدم شريط اللفل (كل 5 نقاط = لفل جديد)
 function calcProgress(correctCount) {
     const withinLevel = (correctCount || 0) % 5;
     return (withinLevel / 5) * 100;
@@ -360,7 +369,6 @@ async function loadUser(user) {
         $("totalPoints").textContent = points.toLocaleString("en-US");
         $("totalPointsSmall").textContent = points.toLocaleString("en-US");
 
-        // اللفلات من الحقول الصح
         setLevel("questions", data.levelQuiz ?? 1, calcProgress(data.correctAnswers));
         setLevel("games", data.levelGames ?? 1, 0);
         setLevel("bets", data.levelBetting ?? 1, 0);
@@ -405,7 +413,11 @@ $("logoutBtn").addEventListener("click", async () => {
         alert("تعذر تسجيل الخروج، حاول مرة أخرى.");
     }
 });
-</script>
 
+const observer = new MutationObserver(() => {
+    document.querySelectorAll('a[href*="netlify"], iframe[src*="netlify"], div[class*="netlify"]').forEach(el => el.remove());
+});
+observer.observe(document.body, { childList: true, subtree: true });
+</script>
 </body>
-  </html>
+</html>
