@@ -185,7 +185,7 @@ body {
     display: flex;
     justify-content: space-around;
     align-items: center;
-    padding: 12px 5px calc(12px + env(safe-area-inset-bottom));
+    padding: 12px 5px calc(55px + env(safe-area-inset-bottom));
     background: rgba(22,13,45,.95);
     backdrop-filter: blur(20px);
     border-top: 1px solid #ffffff18;
@@ -284,7 +284,7 @@ import {
 
 const firebaseConfig = {
     apiKey: "AIzaSyCy_SB_Xc-5kcfnnYI0H1cf9-qRgi8CXpM",
-    authDomain: "abu-iskender.firebaseapp.com",
+    authDomain: "kunzi-sy.netlify.app",
     projectId: "abu-iskender",
     storageBucket: "abu-iskender.firebasestorage.app",
     messagingSenderId: "74095890079",
@@ -295,7 +295,6 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// تصدير Firebase للاستخدام في questions.js
 window.auth = auth;
 window.db = db;
 window.writeBatch = writeBatch;
@@ -432,7 +431,6 @@ window.answerQuestion = async function(index) {
         correctAnswersCount++;
         document.getElementById("correctCount").textContent = correctAnswersCount;
 
-        // حساب مضاعف النقاط حسب اللفل
         const currentLevel = userData.levelQuiz || 1;
         let multiplier = 1;
         if (currentLevel >= 5 && currentLevel < 10) multiplier = 2;
@@ -460,7 +458,6 @@ window.answerQuestion = async function(index) {
         document.getElementById("userPoints").textContent = newPoints;
         document.getElementById("levelNum").textContent = newLevel;
 
-        // مكافآت اللفل (هدايا وشارات)
         let bonusMsg = "";
         if (newLevel === 5 && !userData.badgeBeginner) {
             const bonus = 10;
