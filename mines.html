@@ -11,19 +11,48 @@
     <style>
         /* رفع المحتوى فوق القائمة السفلية */
         body {
-            padding-bottom: 130px !important;
+            padding-bottom: 110px !important;
+            margin: 0;
+            background: #0a0e27;
         }
         .game-container {
-            padding-bottom: 130px !important;
+            padding-bottom: 20px;
         }
         /* زر "اسحب أرباحك" فوق القائمة */
         #cash-out {
             position: relative;
             z-index: 200;
         }
-        /* القائمة السفلية لتحت */
+        /* القائمة السفلية - تصميم أصلي */
         .bottom-nav {
-            padding-bottom: 15px !important;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(24,10,49,.96);
+            backdrop-filter: blur(15px);
+            border-top: 1px solid #ffffff20;
+            display: flex;
+            justify-content: space-around;
+            padding: 9px 3px 15px;
+            z-index: 100;
+            font-family: 'Cairo', sans-serif;
+        }
+        .nav-item {
+            text-decoration: none;
+            color: #a99aba;
+            text-align: center;
+            font-size: 10px;
+            flex: 1;
+        }
+        .nav-item span {
+            display: block;
+            font-size: 21px;
+            margin-bottom: 2px;
+        }
+        .nav-item.active {
+            color: #ffad56;
+            font-weight: 900;
         }
     </style>
 </head>
