@@ -1,119 +1,191 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mine Game - Stake Style</title>
+    <title>الصناديق (Mines) | كنزي</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="game-container">
+    <!-- شاشة التحميل -->
+    <div id="loading-screen" style="position:fixed;inset:0;background:#0a0e27;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:9999;color:#ff9b38;font-family:'Cairo',sans-serif;font-size:18px;font-weight:800;">
+        <div style="font-size:50px;margin-bottom:15px;">🚀</div>
+        <div>جاري التحميل...</div>
+    </div>
+
+    <!-- شاشة تسجيل الدخول -->
+    <div id="login-screen" style="display:none;position:fixed;inset:0;background:#0a0e27;align-items:center;justify-content:center;flex-direction:column;z-index:9998;font-family:'Cairo',sans-serif;color:#fff;padding:20px;text-align:center;">
+        <div style="font-size:50px;margin-bottom:15px;">🔒</div>
+        <div style="font-size:20px;margin-bottom:20px;">يجب تسجيل الدخول أولاً</div>
+        <a href="index.html" style="background:#ff9b38;color:#fff;padding:12px 24px;border-radius:12px;text-decoration:none;font-weight:800;">العودة للرئيسية</a>
+    </div>
+
+    <div class="game-container" id="game-container" style="display:none;">
         <header class="game-header">
-            <h1 class="game-title">💎 MINE GAME</h1>
+            <h1 class="game-title">💎 الصناديق</h1>
             <div class="balance-display">
-                <span class="balance-label">Balance:</span>
-                <span class="balance-amount">$<span id="balance">1000.00</span></span>
+                <span class="balance-label">نقاطك:</span>
+                <span class="balance-amount">⭐ <span id="balance">0</span></span>
             </div>
         </header>
 
         <div class="game-content">
             <div class="game-controls">
                 <div class="control-section">
-                    <label for="bet-amount">Bet Amount</label>
+                    <label for="bet-amount">مبلغ الرهان (بالنقاط)</label>
                     <div class="input-group">
-                        <input type="number" id="bet-amount" value="10.00" min="1" max="1000" step="0.01">
+                        <input type="number" id="bet-amount" value="10" min="10" max="100000" step="1">
                         <div class="bet-buttons">
                             <button class="bet-btn" onclick="adjustBet(0.5)">½</button>
                             <button class="bet-btn" onclick="adjustBet(2)">2×</button>
-                            <button class="bet-btn" onclick="setBet(1)">Min</button>
-                            <button class="bet-btn" onclick="setBet(100)">Max</button>
+                            <button class="bet-btn" onclick="setBet(10)">Min</button>
+                            <button class="bet-btn" onclick="setBet(1000)">Max</button>
                         </div>
                     </div>
                 </div>
 
                 <div class="control-section">
-                    <label for="mines-count">Number of Mines</label>
+                    <label for="mines-count">عدد القنابل</label>
                     <select id="mines-count">
-                        <option value="1">1 Mine</option>
-                        <option value="3" selected>3 Mines</option>
-                        <option value="5">5 Mines</option>
-                        <option value="10">10 Mines</option>
-                        <option value="15">15 Mines</option>
-                        <option value="20">20 Mines</option>
+                        <option value="1">1 قنبلة</option>
+                        <option value="3" selected>3 قنابل</option>
+                        <option value="5">5 قنابل</option>
+                        <option value="10">10 قنابل</option>
+                        <option value="15">15 قنبلة</option>
+                        <option value="20">20 قنبلة</option>
                     </select>
                 </div>
 
                 <div class="game-stats">
                     <div class="stat">
-                        <span class="stat-label">Current Multiplier:</span>
+                        <span class="stat-label">المضاعف:</span>
                         <span class="stat-value multiplier" id="current-multiplier">1.00×</span>
                     </div>
                     <div class="stat">
-                        <span class="stat-label">Potential Win:</span>
-                        <span class="stat-value win-amount" id="potential-win">$0.00</span>
+                        <span class="stat-label">الربح المحتمل:</span>
+                        <span class="stat-value win-amount" id="potential-win">0 نقطة</span>
                     </div>
                     <div class="stat">
-                        <span class="stat-label">Gems Found:</span>
+                        <span class="stat-label">الجواهر المكتشفة:</span>
                         <span class="stat-value gems-count" id="gems-found">0</span>
                     </div>
                 </div>
 
                 <div class="action-buttons">
                     <button class="btn btn-primary" id="start-game" onclick="startGame()">
-                        🎮 Start Game
+                        🎮 ابدأ اللعب
                     </button>
                     <button class="btn btn-success" id="cash-out" onclick="cashOut()" style="display: none;">
-                        💰 Cash Out
+                        💰 اسحب أرباحك
                     </button>
                     <button class="btn btn-secondary" id="reset-game" onclick="resetGame()" style="display: none;">
-                        🔄 New Game
+                        🔄 لعبة جديدة
                     </button>
                 </div>
             </div>
 
             <div class="game-board-container">
                 <div class="game-status" id="game-status">
-                    <p>Set your bet and click Start Game to begin!</p>
+                    <p>حدد مبلغ الرهان واضغط "ابدأ اللعب"</p>
                 </div>
                 
-                <div class="game-board" id="game-board">
-                    <!-- Grid will be generated by JavaScript -->
-                </div>
+                <div class="game-board" id="game-board"></div>
             </div>
         </div>
     </div>
 
-    <!-- Game Over Modal -->
+    <!-- Modal -->
     <div class="modal" id="game-over-modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 id="modal-title">💥 Game Over!</h2>
+                <h2 id="modal-title">💥 خسرت!</h2>
             </div>
             <div class="modal-body">
-                <p id="modal-message">You hit a mine!</p>
+                <p id="modal-message">لقد أصبت بقنبلة!</p>
                 <div class="modal-stats">
                     <div class="modal-stat">
-                        <span>Gems Found:</span>
+                        <span>الجواهر المكتشفة:</span>
                         <span id="final-gems">0</span>
                     </div>
                     <div class="modal-stat">
-                        <span>Final Multiplier:</span>
+                        <span>المضاعف النهائي:</span>
                         <span id="final-multiplier">1.00×</span>
                     </div>
                     <div class="modal-stat">
-                        <span>Result:</span>
-                        <span id="final-result">$0.00</span>
+                        <span>النتيجة:</span>
+                        <span id="final-result">0 نقطة</span>
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-primary" onclick="closeModal()">Play Again</button>
+                <button class="btn btn-primary" onclick="closeModal()">العب مرة أخرى</button>
             </div>
         </div>
     </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, doc, getDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCy_SB_Xc-5kcfnnYI0H1cf9-qRgi8CXpM",
+            authDomain: "abu-iskender.firebaseapp.com",
+            projectId: "abu-iskender",
+            storageBucket: "abu-iskender.firebasestorage.app",
+            messagingSenderId: "74095890079",
+            appId: "1:74095890079:web:04b77251ac93bcac371caa"
+        };
+
+        const ADMIN_UID = "v602aRHYlLW9UEc5wmiJXBEvYye2";
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        window.firebaseAuth = auth;
+        window.firebaseDb = db;
+        window.firebaseAdminUid = ADMIN_UID;
+        window.firebaseFunctions = { doc, getDoc, runTransaction };
+
+        onAuthStateChanged(auth, async (user) => {
+            const loadingScreen = document.getElementById("loading-screen");
+            const loginScreen = document.getElementById("login-screen");
+            const gameContainer = document.getElementById("game-container");
+
+            if (loadingScreen) loadingScreen.style.display = "none";
+
+            if (user) {
+                // المستخدم مسجل دخول
+                loginScreen.style.display = "none";
+                gameContainer.style.display = "block";
+                
+                // تحميل نقاط المستخدم
+                try {
+                    const userRef = doc(db, "users", user.uid);
+                    const userSnap = await getDoc(userRef);
+                    const data = userSnap.exists() ? userSnap.data() : {};
+                    const points = Number(data.points ?? data.totalPoints ?? 0);
+                    
+                    window.currentUser = user;
+                    window.currentUserPoints = points;
+                    
+                    // بدء اللعبة
+                    document.dispatchEvent(new Event("firebaseReady"));
+                } catch (e) {
+                    console.error("User load error:", e);
+                }
+            } else {
+                // المستخدم غير مسجل
+                loginScreen.style.display = "flex";
+                gameContainer.style.display = "none";
+            }
+        });
+    </script>
 
     <script src="script.js"></script>
 </body>
