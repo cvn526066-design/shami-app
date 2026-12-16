@@ -68,104 +68,50 @@ body {
     line-height: 1.3;
 }
 .points-btn small { font-size: 10px; opacity: 0.9; }
-.card {
-    background: rgba(255,255,255,.09);
-    border: 1px solid rgba(255,255,255,.15);
-    backdrop-filter: blur(15px);
-    -webkit-backdrop-filter: blur(15px);
-    border-radius: 21px;
-    padding: 19px;
-    margin-bottom: 17px;
-    box-shadow: 0 8px 30px #00000020;
-}
-.title { font-size: 17px; font-weight: 900; margin-bottom: 15px; }
-.input-group { margin-bottom: 16px; }
-.input-group label {
-    display: block;
-    font-size: 13px;
-    font-weight: 800;
-    margin-bottom: 8px;
-}
-.input-group input {
-    width: 100%;
-    padding: 14px;
-    border-radius: 12px;
-    border: 1px solid #ffffff25;
-    outline: none;
-    background: #ffffff12;
-    color: white;
-    font-family: inherit;
-    font-size: 14px;
-}
-.input-group input::placeholder { color: #c5b4d6; }
-.input-group input:focus {
-    border-color: #ff9b48;
-    box-shadow: 0 0 10px #ff9b4830;
-}
-.input-group input[type=number] { direction: ltr; text-align: right; }
-.grid {
+
+.games-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin-bottom: 16px;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
 }
-.cell {
-    aspect-ratio: 1;
+.game-card {
     background: rgba(255,255,255,.08);
     border: 1px solid rgba(255,255,255,.15);
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 28px;
-    cursor: pointer;
-    transition: .3s;
-    user-select: none;
-}
-.cell:hover {
-    background: rgba(255,255,255,.15);
-    transform: scale(1.05);
-}
-.cell:disabled {
-    cursor: not-allowed;
-    opacity: 0.8;
-}
-.cell.opened {
-    background: rgba(255,255,255,.2);
-}
-.cell.win {
-    background: linear-gradient(135deg,#2ecc71,#27ae60);
-    border-color: #2ecc71;
-}
-.cell.lose {
-    background: linear-gradient(135deg,#e74c3c,#c0392b);
-    border-color: #e74c3c;
-}
-.message {
-    display: none;
-    padding: 13px;
-    border-radius: 12px;
-    margin-bottom: 15px;
-    font-size: 13px;
+    border-radius: 20px;
+    padding: 22px 14px;
     text-align: center;
-    line-height: 1.8;
-}
-.success { display: block; background: #16c78420; border: 1px solid #16c78470; color: #80ffc0; }
-.error { display: block; background: #ff454520; border: 1px solid #ff454570; color: #ffaaaa; }
-.submit-btn {
-    width: 100%;
-    padding: 15px;
-    border: none;
-    border-radius: 14px;
-    background: linear-gradient(135deg,#ff963d,#ec4fa7);
+    text-decoration: none;
     color: white;
-    font-family: inherit;
-    font-size: 15px;
-    font-weight: 900;
-    cursor: pointer;
-    box-shadow: 0 5px 20px #ff963d35;
+    transition: .3s;
+    display: block;
 }
-.submit-btn:disabled { opacity: .6; cursor: not-allowed; }
+.game-card:hover {
+    transform: translateY(-5px);
+    background: rgba(255,255,255,.15);
+}
+.game-card .emoji {
+    font-size: 50px;
+    display: block;
+    margin-bottom: 12px;
+}
+.game-card h3 {
+    font-size: 16px;
+    font-weight: 900;
+    margin-bottom: 6px;
+}
+.game-card p {
+    font-size: 11px;
+    color: #c9bbdb;
+}
+.game-card .play-badge {
+    display: inline-block;
+    margin-top: 12px;
+    background: linear-gradient(135deg,#ff963d,#ec4fa7);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 900;
+}
 .bottom-nav {
     position: fixed;
     bottom: 0; left: 0; width: 100%;
@@ -214,19 +160,37 @@ iframe[src*="netlify"], div[class*="netlify"], a[href*="netlify"], a[href*="netl
         </button>
     </div>
 
-    <div class="card">
-        <div class="title">🍎 لعبة التفاحة (Lucky Fruits)</div>
-
-        <div class="input-group">
-            <label>💵 مبلغ الرهان (بالنقاط)</label>
-            <input type="number" id="betAmount" placeholder="مثال: 10" min="10" step="1">
-        </div>
-
-        <div id="message" class="message"></div>
-
-        <div class="grid" id="grid"></div>
-
-        <button class="submit-btn" id="startBtn">🎲 ابدأ اللعب</button>
+    <div class="games-grid">
+        <a href="apple.html" class="game-card">
+            <span class="emoji">🍎</span>
+            <h3>التفاحة</h3>
+            <p>اختر المربع الصحيح</p>
+            <span class="play-badge">العب</span>
+        </a>
+        <a href="chicken.html" class="game-card">
+            <span class="emoji">🐔</span>
+            <h3>الدجاجة</h3>
+            <p>امشِ واربح</p>
+            <span class="play-badge">العب</span>
+        </a>
+        <a href="mines.html" class="game-card">
+            <span class="emoji">📦</span>
+            <h3>الصناديق</h3>
+            <p>افتح الكنوز</p>
+            <span class="play-badge">العب</span>
+        </a>
+        <a href="aviator.html" class="game-card">
+            <span class="emoji">🎲</span>
+            <h3>الطيارة</h3>
+            <p>اسحب قبل الطيران</p>
+            <span class="play-badge">العب</span>
+        </a>
+        <a href="ludo.html" class="game-card">
+            <span class="emoji">🎯</span>
+            <h3>لودو</h3>
+            <p>العب ضد الكمبيوتر</p>
+            <span class="play-badge">العب</span>
+        </a>
     </div>
 </div>
 
@@ -244,9 +208,7 @@ iframe[src*="netlify"], div[class*="netlify"], a[href*="netlify"], a[href*="netl
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {
-    getFirestore, doc, getDoc, runTransaction
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyCy_SB_Xc-5kcfnnYI0H1cf9-qRgi8CXpM",
@@ -257,37 +219,13 @@ const firebaseConfig = {
     appId: "1:74095890079:web:04b77251ac93bcac371caa"
 };
 
-const ADMIN_UID = "v602aRHYlLW9UEc5wmiJXBEvYye2";
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
 let currentUser = null;
 let currentUserPoints = 0;
-let currentBet = 0;
-let gameActive = false;
-
 const $ = id => document.getElementById(id);
-
-const FRUITS = [
-    { emoji: "🍎", name: "تفاحة", multiplier: 2 },
-    { emoji: "🍌", name: "موز", multiplier: 3 },
-    { emoji: "🍋", name: "ليمون", multiplier: 5 },
-    { emoji: "🍉", name: "بطيخ", multiplier: 8 },
-    { emoji: "🍇", name: "عنب", multiplier: 12 },
-    { emoji: "🍒", name: "كرز", multiplier: 20 },
-    { emoji: "🍊", name: "برتقال", multiplier: 30 }
-];
-
-const WIN_PROBABILITY = 0.35;
-
-function showMessage(message, type) {
-    const box = $("message");
-    box.textContent = message;
-    box.className = "message " + type;
-    setTimeout(() => { box.className = "message"; }, 5000);
-}
 
 function formatNumber(n) {
     return Number(n || 0).toLocaleString("en-US");
@@ -296,165 +234,6 @@ function formatNumber(n) {
 $("pointsBtn").addEventListener("click", () => {
     alert("💎 نقاطك: " + formatNumber(currentUserPoints) + "\n💵 ما يعادلها: $" + (currentUserPoints / 100).toFixed(2));
 });
-
-let gridData = [];
-
-function buildGrid() {
-    const grid = $("grid");
-    grid.innerHTML = "";
-    for (let i = 0; i < 16; i++) {
-        const cell = document.createElement("div");
-        cell.className = "cell";
-        cell.dataset.index = i;
-        cell.textContent = "❓";
-        cell.addEventListener("click", () => handleCellClick(i));
-        grid.appendChild(cell);
-    }
-}
-
-$("startBtn").addEventListener("click", async () => {
-    if (gameActive) return;
-
-    const bet = Number($("betAmount").value);
-    if (!bet || bet < 10) {
-        showMessage("الحد الأدنى للرهان هو 10 نقاط.", "error");
-        return;
-    }
-    if (bet > currentUserPoints) {
-        showMessage("نقاطك غير كافية.", "error");
-        return;
-    }
-
-    gameActive = true;
-    currentBet = bet;
-
-    const isWin = Math.random() < WIN_PROBABILITY;
-    gridData = [];
-
-    if (isWin) {
-        const fruit = FRUITS[Math.floor(Math.random() * FRUITS.length)];
-        const winIndex = Math.floor(Math.random() * 16);
-        for (let i = 0; i < 16; i++) {
-            if (i === winIndex) {
-                gridData.push({ emoji: fruit.emoji, isWin: true, multiplier: fruit.multiplier });
-            } else {
-                gridData.push({ emoji: "💣", isWin: false });
-            }
-        }
-    } else {
-        for (let i = 0; i < 16; i++) {
-            gridData.push({ emoji: "💣", isWin: false });
-        }
-    }
-
-    const grid = $("grid");
-    grid.innerHTML = "";
-    for (let i = 0; i < 16; i++) {
-        const cell = document.createElement("div");
-        cell.className = "cell";
-        cell.dataset.index = i;
-        cell.textContent = "❓";
-        cell.addEventListener("click", () => handleCellClick(i));
-        grid.appendChild(cell);
-    }
-
-    $("startBtn").disabled = true;
-    $("startBtn").textContent = "🎯 اختر مربعاً...";
-});
-
-async function handleCellClick(index) {
-    if (!gameActive) return;
-
-    const cell = document.querySelectorAll(".cell")[index];
-    if (cell.classList.contains("opened")) return;
-
-    const data = gridData[index];
-    cell.classList.add("opened");
-    cell.textContent = data.emoji;
-
-    if (data.isWin) {
-        cell.classList.add("win");
-        await processWin(data.multiplier);
-    } else {
-        cell.classList.add("lose");
-        await processLose();
-    }
-
-    document.querySelectorAll(".cell").forEach((c, i) => {
-        if (i !== index) {
-            c.textContent = gridData[i].emoji;
-            if (gridData[i].isWin) c.classList.add("win");
-            else c.classList.add("lose");
-            c.disabled = true;
-        }
-    });
-
-    gameActive = false;
-    $("startBtn").disabled = false;
-    $("startBtn").textContent = "🎲 ابدأ اللعب";
-}
-
-async function processWin(multiplier) {
-    const winAmount = currentBet * multiplier;
-    try {
-        const userRef = doc(db, "users", currentUser.uid);
-        await runTransaction(db, async (transaction) => {
-            const userSnap = await transaction.get(userRef);
-            if (!userSnap.exists()) throw new Error("المستخدم غير موجود.");
-            const data = userSnap.data();
-            const oldPoints = Number(data.points || 0);
-            const oldTotal = Number(data.totalPoints ?? oldPoints);
-            transaction.update(userRef, {
-                points: oldPoints + winAmount,
-                totalPoints: oldTotal + winAmount
-            });
-        });
-        currentUserPoints += winAmount;
-        $("userPoints").textContent = formatNumber(currentUserPoints);
-        $("pointsValue").textContent = "$" + (currentUserPoints / 100).toFixed(2);
-        showMessage("🎉 مبروك! ربحت " + formatNumber(winAmount) + " نقطة (×" + multiplier + ")", "success");
-    } catch (error) {
-        console.error(error);
-        showMessage("حدث خطأ أثناء الفوز.", "error");
-    }
-}
-
-async function processLose() {
-    try {
-        const userRef = doc(db, "users", currentUser.uid);
-        const adminRef = doc(db, "users", ADMIN_UID);
-
-        await runTransaction(db, async (transaction) => {
-            const userSnap = await transaction.get(userRef);
-            if (!userSnap.exists()) throw new Error("المستخدم غير موجود.");
-            const data = userSnap.data();
-            const oldPoints = Number(data.points || 0);
-            const oldTotal = Number(data.totalPoints ?? oldPoints);
-            if (oldPoints < currentBet) throw new Error("رصيد غير كافٍ.");
-            transaction.update(userRef, {
-                points: oldPoints - currentBet,
-                totalPoints: oldTotal - currentBet
-            });
-
-            if (currentUser.uid !== ADMIN_UID) {
-                const adminSnap = await transaction.get(adminRef);
-                const adminData = adminSnap.data() || {};
-                const oldProfit = Number(adminData.bettingProfit || 0);
-                transaction.update(adminRef, {
-                    bettingProfit: oldProfit + currentBet
-                });
-            }
-        });
-
-        currentUserPoints -= currentBet;
-        $("userPoints").textContent = formatNumber(currentUserPoints);
-        $("pointsValue").textContent = "$" + (currentUserPoints / 100).toFixed(2);
-        showMessage("😢 للأسف! خسرت " + formatNumber(currentBet) + " نقطة.", "error");
-    } catch (error) {
-        console.error(error);
-        showMessage("حدث خطأ أثناء الخسارة.", "error");
-    }
-}
 
 onAuthStateChanged(auth, async (user) => {
     if (!user) {
@@ -478,8 +257,6 @@ onAuthStateChanged(auth, async (user) => {
 
         $("loading").style.display = "none";
         $("mainContent").style.display = "block";
-
-        buildGrid();
     } catch (error) {
         console.error("User Error:", error);
         $("loading").style.display = "none";
@@ -494,4 +271,4 @@ const observer = new MutationObserver(() => {
 observer.observe(document.body, { childList: true, subtree: true });
 </script>
 </body>
-  </html>
+</html>
