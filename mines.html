@@ -8,6 +8,24 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* رفع المحتوى فوق القائمة السفلية */
+        body {
+            padding-bottom: 130px !important;
+        }
+        .game-container {
+            padding-bottom: 130px !important;
+        }
+        /* زر "اسحب أرباحك" فوق القائمة */
+        #cash-out {
+            position: relative;
+            z-index: 200;
+        }
+        /* القائمة السفلية لتحت */
+        .bottom-nav {
+            padding-bottom: 15px !important;
+        }
+    </style>
 </head>
 <body>
     <!-- شاشة التحميل -->
@@ -23,7 +41,7 @@
         <a href="index.html" style="background:#ff9b38;color:#fff;padding:12px 24px;border-radius:12px;text-decoration:none;font-weight:800;">العودة للرئيسية</a>
     </div>
 
-    <div class="game-container" id="game-container" style="display:none; padding-bottom:110px;">
+    <div class="game-container" id="game-container" style="display:none;">
         <header class="game-header">
             <h1 class="game-title">💎 الصناديق</h1>
             <div class="balance-display">
@@ -127,12 +145,12 @@
     </div>
 
     <!-- القائمة السفلية -->
-    <nav style="position:fixed;bottom:0;left:0;width:100%;background:rgba(24,10,49,.96);backdrop-filter:blur(15px);border-top:1px solid #ffffff20;display:flex;justify-content:space-around;padding:9px 3px 55px;z-index:100;font-family:'Cairo',sans-serif;">
-        <a href="index.html" style="text-decoration:none;color:#a99aba;text-align:center;font-size:10px;flex:1;"><span style="display:block;font-size:21px;margin-bottom:2px;">🏠</span>الرئيسية</a>
-        <a href="quiz.html" style="text-decoration:none;color:#a99aba;text-align:center;font-size:10px;flex:1;"><span style="display:block;font-size:21px;margin-bottom:2px;">🧠</span>الأسئلة</a>
-        <a href="games.html" style="text-decoration:none;color:#a99aba;text-align:center;font-size:10px;flex:1;"><span style="display:block;font-size:21px;margin-bottom:2px;">🎮</span>الألعاب</a>
-        <a href="betting.html" style="text-decoration:none;color:#ffad56;text-align:center;font-size:10px;flex:1;font-weight:900;"><span style="display:block;font-size:21px;margin-bottom:2px;">🎲</span>الرهانات</a>
-        <a href="profile.html" style="text-decoration:none;color:#a99aba;text-align:center;font-size:10px;flex:1;"><span style="display:block;font-size:21px;margin-bottom:2px;">👤</span>حسابي</a>
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item"><span>🏠</span>الرئيسية</a>
+        <a href="quiz.html" class="nav-item"><span>🧠</span>الأسئلة</a>
+        <a href="games.html" class="nav-item"><span>🎮</span>الألعاب</a>
+        <a href="betting.html" class="nav-item active"><span>🎲</span>الرهانات</a>
+        <a href="profile.html" class="nav-item"><span>👤</span>حسابي</a>
     </nav>
 
     <!-- Firebase SDK -->
