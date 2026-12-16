@@ -1,7 +1,7 @@
 class MineGame {
     constructor() {
-        this.balance = 1000.00;
-        this.betAmount = 10.00;
+        this.balance = 0; // سيتم تعبئته من Firestore
+        this.betAmount = 10;
         this.currentMultiplier = 1.00;
         this.minesCount = 3;
         this.gemsFound = 0;
@@ -9,7 +9,7 @@ class MineGame {
         this.gameStarted = false;
         this.mines = [];
         this.revealedCells = [];
-        this.totalCells = 25; // 5x5 grid
+        this.totalCells = 25;
         
         this.multiplierTable = {
             1: [1.03, 1.07, 1.12, 1.18, 1.24, 1.32, 1.41, 1.51, 1.63, 1.77, 1.94, 2.14, 2.39, 2.69, 3.09, 3.61, 4.30, 5.27, 6.66, 8.88, 12.51, 19.66, 35.04, 87.60],
@@ -23,15 +23,33 @@ class MineGame {
         this.init();
     }
 
-    init() {
+    async init() {
+        // انتظر تحميل Firebase
+        await this.waitForFirebase();
+        
+        if (!window.currentUser) {
+            console.log("No user logged in");
+            return;
+        }
+        
+        this.balance = window.currentUserPoints || 0;
         this.updateDisplay();
         this.generateBoard();
         this.addEventListeners();
         this.loadSounds();
     }
 
+    waitForFirebase() {
+        return new Promise((resolve) => {
+            if (window.currentUser) {
+                resolve();
+            } else {
+                document.addEventListener("firebaseReady", resolve, { once: true });
+            }
+        });
+    }
+
     loadSounds() {
-        // Create audio context for sound effects
         this.audioContext = null;
         try {
             this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -42,18 +60,14 @@ class MineGame {
 
     playSound(frequency, duration, type = 'sine', volume = 0.1) {
         if (!this.audioContext) return;
-        
         const oscillator = this.audioContext.createOscillator();
         const gainNode = this.audioContext.createGain();
-        
         oscillator.connect(gainNode);
         gainNode.connect(this.audioContext.destination);
-        
         oscillator.frequency.value = frequency;
         oscillator.type = type;
         gainNode.gain.setValueAtTime(volume, this.audioContext.currentTime);
         gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + duration);
-        
         oscillator.start(this.audioContext.currentTime);
         oscillator.stop(this.audioContext.currentTime + duration);
     }
@@ -69,7 +83,6 @@ class MineGame {
             this.updateDisplay();
         });
 
-        // Initialize audio context on first user interaction
         document.addEventListener('click', () => {
             if (this.audioContext && this.audioContext.state === 'suspended') {
                 this.audioContext.resume();
@@ -80,7 +93,6 @@ class MineGame {
     generateBoard() {
         const board = document.getElementById('game-board');
         board.innerHTML = '';
-        
         for (let i = 0; i < this.totalCells; i++) {
             const cell = document.createElement('div');
             cell.className = 'cell';
@@ -93,7 +105,6 @@ class MineGame {
     placeMines() {
         this.mines = [];
         const availablePositions = Array.from({length: this.totalCells}, (_, i) => i);
-        
         for (let i = 0; i < this.minesCount; i++) {
             const randomIndex = Math.floor(Math.random() * availablePositions.length);
             this.mines.push(availablePositions[randomIndex]);
@@ -101,18 +112,43 @@ class MineGame {
         }
     }
 
-    startGame() {
+    async startGame() {
         if (this.betAmount > this.balance) {
-            this.showStatus('Insufficient balance!', 'error');
+            this.showStatus('نقاطك غير كافية!', 'error');
+            return;
+        }
+        if (this.betAmount < 10) {
+            this.showStatus('الحد الأدنى للرهان هو 10 نقاط!', 'error');
             return;
         }
 
-        if (this.betAmount <= 0) {
-            this.showStatus('Please enter a valid bet amount!', 'error');
+        // خصم الرهان من النقاط
+        try {
+            const user = window.currentUser;
+            const { doc, runTransaction } = window.firebaseFunctions;
+            const db = window.firebaseDb;
+            
+            await runTransaction(db, async (transaction) => {
+                const userRef = doc(db, "users", user.uid);
+                const userSnap = await transaction.get(userRef);
+                if (!userSnap.exists()) throw new Error("المستخدم غير موجود.");
+                const data = userSnap.data();
+                const oldPoints = Number(data.points || 0);
+                if (oldPoints < this.betAmount) throw new Error("رصيد غير كافٍ.");
+                transaction.update(userRef, {
+                    points: oldPoints - this.betAmount,
+                    totalPoints: (Number(data.totalPoints ?? oldPoints)) - this.betAmount
+                });
+            });
+            
+            this.balance -= this.betAmount;
+            window.currentUserPoints = this.balance;
+        } catch (e) {
+            console.error(e);
+            this.showStatus('حدث خطأ: ' + e.message, 'error');
             return;
         }
 
-        this.balance -= this.betAmount;
         this.gameActive = true;
         this.gameStarted = true;
         this.gemsFound = 0;
@@ -122,41 +158,35 @@ class MineGame {
         this.placeMines();
         this.updateDisplay();
         this.updateButtons();
-        this.showStatus('Game started! Click cells to reveal gems. Avoid the mines!', 'info');
-        
-        this.playSound(440, 0.1); // Start game sound
+        this.showStatus('ابدأ! اضغط على المربعات لكشف الجواهر!', 'info');
+        this.playSound(440, 0.1);
     }
 
     cellClicked(index) {
-        if (!this.gameActive || this.revealedCells.includes(index)) {
-            return;
-        }
+        if (!this.gameActive || this.revealedCells.includes(index)) return;
 
         const cell = document.querySelector(`[data-index="${index}"]`);
         cell.classList.add('revealed');
         this.revealedCells.push(index);
 
         if (this.mines.includes(index)) {
-            // Mine hit!
             cell.classList.add('mine');
             cell.innerHTML = '💣';
             this.gameActive = false;
             this.gameOver(false);
-            this.playSound(200, 0.5, 'sawtooth', 0.2); // Mine explosion sound
+            this.playSound(200, 0.5, 'sawtooth', 0.2);
             this.revealAllMines();
         } else {
-            // Gem found!
             cell.classList.add('gem');
             cell.innerHTML = '💎';
             this.gemsFound++;
             this.calculateMultiplier();
             this.updateDisplay();
-            this.showStatus(`Gem found! Multiplier: ${this.currentMultiplier.toFixed(2)}x`, 'success');
-            this.playSound(800, 0.2); // Gem found sound
+            this.showStatus(`جوهرة! المضاعف: ${this.currentMultiplier.toFixed(2)}x`, 'success');
+            this.playSound(800, 0.2);
             this.addSparkleEffect(cell);
 
             if (this.gemsFound >= this.totalCells - this.minesCount) {
-                // All gems found!
                 this.gameActive = false;
                 this.gameOver(true);
             }
@@ -171,7 +201,6 @@ class MineGame {
                 sparkle.style.left = Math.random() * 60 + 10 + 'px';
                 sparkle.style.top = Math.random() * 60 + 10 + 'px';
                 cell.appendChild(sparkle);
-                
                 setTimeout(() => sparkle.remove(), 1500);
             }, i * 100);
         }
@@ -195,16 +224,39 @@ class MineGame {
         });
     }
 
-    cashOut() {
-        if (!this.gameActive || this.gemsFound === 0) {
+    async cashOut() {
+        if (!this.gameActive || this.gemsFound === 0) return;
+
+        const winAmount = Math.floor(this.betAmount * this.currentMultiplier);
+        
+        try {
+            const user = window.currentUser;
+            const { doc, runTransaction } = window.firebaseFunctions;
+            const db = window.firebaseDb;
+            
+            await runTransaction(db, async (transaction) => {
+                const userRef = doc(db, "users", user.uid);
+                const userSnap = await transaction.get(userRef);
+                if (!userSnap.exists()) throw new Error("المستخدم غير موجود.");
+                const data = userSnap.data();
+                const oldPoints = Number(data.points || 0);
+                transaction.update(userRef, {
+                    points: oldPoints + winAmount,
+                    totalPoints: (Number(data.totalPoints ?? oldPoints)) + winAmount
+                });
+            });
+            
+            this.balance += winAmount;
+            window.currentUserPoints = this.balance;
+        } catch (e) {
+            console.error(e);
+            this.showStatus('حدث خطأ: ' + e.message, 'error');
             return;
         }
 
-        const winAmount = this.betAmount * this.currentMultiplier;
-        this.balance += winAmount;
         this.gameActive = false;
         this.gameOver(true, winAmount);
-        this.playSound(600, 0.3, 'triangle', 0.15); // Cash out sound
+        this.playSound(600, 0.3, 'triangle', 0.15);
     }
 
     gameOver(won, cashOutAmount = null) {
@@ -219,25 +271,51 @@ class MineGame {
         const finalResult = document.getElementById('final-result');
 
         finalGems.textContent = this.gemsFound;
-        finalMultiplier.textContent = this.currentMultiplier.toFixed(2) + 'x';
+        finalMultiplier.textContent = this.currentMultiplier.toFixed(2) + '×';
 
         if (won) {
-            const winAmount = cashOutAmount || this.betAmount * this.currentMultiplier;
-            modalTitle.innerHTML = '🎉 You Won!';
+            const winAmount = cashOutAmount || Math.floor(this.betAmount * this.currentMultiplier);
+            modalTitle.innerHTML = '🎉 مبروك! ربحت!';
             modalTitle.style.color = '#00ff88';
-            modalMessage.textContent = cashOutAmount ? 'You cashed out successfully!' : 'You found all the gems!';
-            finalResult.textContent = `+$${winAmount.toFixed(2)}`;
+            modalMessage.textContent = cashOutAmount ? 'لقد سحبت أرباحك بنجاح!' : 'لقد وجدت كل الجواهر!';
+            finalResult.textContent = `+${winAmount} نقطة`;
             finalResult.style.color = '#00ff88';
         } else {
-            modalTitle.innerHTML = '💥 Game Over!';
+            modalTitle.innerHTML = '💥 خسرت!';
             modalTitle.style.color = '#ff4757';
-            modalMessage.textContent = 'You hit a mine!';
-            finalResult.textContent = `-$${this.betAmount.toFixed(2)}`;
+            modalMessage.textContent = 'لقد أصبت بقنبلة!';
+            finalResult.textContent = `-${this.betAmount} نقطة`;
             finalResult.style.color = '#ff4757';
+            
+            // تحديث bettingProfit للأدمن
+            this.updateAdminBettingProfit(this.betAmount);
         }
 
         this.updateDisplay();
         modal.style.display = 'block';
+    }
+
+    async updateAdminBettingProfit(amount) {
+        try {
+            const { doc, runTransaction } = window.firebaseFunctions;
+            const db = window.firebaseDb;
+            const adminUid = window.firebaseAdminUid;
+            const user = window.currentUser;
+            
+            if (user.uid === adminUid) return;
+            
+            await runTransaction(db, async (transaction) => {
+                const adminRef = doc(db, "users", adminUid);
+                const adminSnap = await transaction.get(adminRef);
+                const adminData = adminSnap.exists() ? adminSnap.data() : {};
+                const oldProfit = Number(adminData.bettingProfit || 0);
+                transaction.update(adminRef, {
+                    bettingProfit: oldProfit + amount
+                });
+            });
+        } catch (e) {
+            console.error("Betting profit update error:", e);
+        }
     }
 
     closeModal() {
@@ -256,26 +334,26 @@ class MineGame {
         this.generateBoard();
         this.updateDisplay();
         this.updateButtons();
-        this.showStatus('Set your bet and click Start Game to begin!', 'info');
+        this.showStatus('حدد مبلغ الرهان واضغط "ابدأ اللعب"', 'info');
     }
 
     adjustBet(multiplier) {
-        this.betAmount = parseFloat((this.betAmount * multiplier).toFixed(2));
-        this.betAmount = Math.max(0.01, Math.min(this.balance, this.betAmount));
-        document.getElementById('bet-amount').value = this.betAmount.toFixed(2);
+        this.betAmount = Math.floor(this.betAmount * multiplier);
+        this.betAmount = Math.max(10, Math.min(this.balance, this.betAmount));
+        document.getElementById('bet-amount').value = this.betAmount;
         this.updateDisplay();
     }
 
     setBet(amount) {
         this.betAmount = Math.min(amount, this.balance);
-        document.getElementById('bet-amount').value = this.betAmount.toFixed(2);
+        document.getElementById('bet-amount').value = this.betAmount;
         this.updateDisplay();
     }
 
     updateDisplay() {
-        document.getElementById('balance').textContent = this.balance.toFixed(2);
-        document.getElementById('current-multiplier').textContent = this.currentMultiplier.toFixed(2) + 'x';
-        document.getElementById('potential-win').textContent = '$' + (this.betAmount * this.currentMultiplier).toFixed(2);
+        document.getElementById('balance').textContent = this.balance;
+        document.getElementById('current-multiplier').textContent = this.currentMultiplier.toFixed(2) + '×';
+        document.getElementById('potential-win').textContent = Math.floor(this.betAmount * this.currentMultiplier) + ' نقطة';
         document.getElementById('gems-found').textContent = this.gemsFound;
     }
 
@@ -304,116 +382,43 @@ class MineGame {
     showStatus(message, type = 'info') {
         const statusElement = document.getElementById('game-status');
         const statusText = statusElement.querySelector('p');
-        
         statusText.textContent = message;
-        
-        // Remove existing type classes
         statusElement.classList.remove('status-info', 'status-success', 'status-error');
-        
-        // Add appropriate class
         statusElement.classList.add(`status-${type}`);
         
-        // Auto-clear success/error messages
         if (type !== 'info') {
             setTimeout(() => {
                 if (!this.gameActive && !this.gameStarted) {
-                    this.showStatus('Set your bet and click Start Game to begin!', 'info');
+                    this.showStatus('حدد مبلغ الرهان واضغط "ابدأ اللعب"', 'info');
                 } else if (this.gameActive) {
-                    this.showStatus('Game in progress... Click cells to reveal gems!', 'info');
+                    this.showStatus('اللعبة جارية... اضغط على المربعات!', 'info');
                 }
             }, 3000);
         }
     }
 }
 
-// Global functions for HTML onclick events
+// Global functions
 let game;
+function startGame() { game.startGame(); }
+function cashOut() { game.cashOut(); }
+function resetGame() { game.resetGame(); }
+function closeModal() { game.closeModal(); }
+function adjustBet(multiplier) { game.adjustBet(multiplier); }
+function setBet(amount) { game.setBet(amount); }
 
-function startGame() {
-    game.startGame();
-}
-
-function cashOut() {
-    game.cashOut();
-}
-
-function resetGame() {
-    game.resetGame();
-}
-
-function closeModal() {
-    game.closeModal();
-}
-
-function adjustBet(multiplier) {
-    game.adjustBet(multiplier);
-}
-
-function setBet(amount) {
-    game.setBet(amount);
-}
-
-// Initialize game when page loads
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('firebaseReady', () => {
     game = new MineGame();
 });
 
-// Add CSS classes for status styling
+// Status styles
 const statusStyles = `
 .status-info p { color: #8892b0; }
-.status-success { 
-    background: rgba(0, 255, 136, 0.1); 
-    border-color: rgba(0, 255, 136, 0.3); 
-}
+.status-success { background: rgba(0, 255, 136, 0.1); border-color: rgba(0, 255, 136, 0.3); }
 .status-success p { color: #00ff88; }
-.status-error { 
-    background: rgba(255, 71, 87, 0.1); 
-    border-color: rgba(255, 71, 87, 0.3); 
-}
+.status-error { background: rgba(255, 71, 87, 0.1); border-color: rgba(255, 71, 87, 0.3); }
 .status-error p { color: #ff4757; }
 `;
-
-// Add status styles to document
 const styleSheet = document.createElement('style');
 styleSheet.textContent = statusStyles;
 document.head.appendChild(styleSheet);
-
-// Keyboard shortcuts
-document.addEventListener('keydown', (e) => {
-    if (!game) return;
-    
-    switch(e.key) {
-        case 'Enter':
-            if (!game.gameActive && !game.gameStarted) {
-                game.startGame();
-            }
-            break;
-        case 'Escape':
-            if (game.gameActive) {
-                game.resetGame();
-            }
-            break;
-        case ' ':
-            if (game.gameActive && game.gemsFound > 0) {
-                e.preventDefault();
-                game.cashOut();
-            }
-            break;
-    }
-});
-
-// Auto-save balance to localStorage
-setInterval(() => {
-    if (game) {
-        localStorage.setItem('mineGameBalance', game.balance.toString());
-    }
-}, 5000);
-
-// Load saved balance on game start
-document.addEventListener('DOMContentLoaded', () => {
-    const savedBalance = localStorage.getItem('mineGameBalance');
-    if (savedBalance && game) {
-        game.balance = parseFloat(savedBalance);
-        game.updateDisplay();
-    }
-});
