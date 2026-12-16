@@ -23,7 +23,7 @@
         <a href="index.html" style="background:#ff9b38;color:#fff;padding:12px 24px;border-radius:12px;text-decoration:none;font-weight:800;">العودة للرئيسية</a>
     </div>
 
-    <div class="game-container" id="game-container" style="display:none;">
+    <div class="game-container" id="game-container" style="display:none; padding-bottom:110px;">
         <header class="game-header">
             <h1 class="game-title">💎 الصناديق</h1>
             <div class="balance-display">
@@ -126,6 +126,15 @@
         </div>
     </div>
 
+    <!-- القائمة السفلية -->
+    <nav style="position:fixed;bottom:0;left:0;width:100%;background:rgba(24,10,49,.96);backdrop-filter:blur(15px);border-top:1px solid #ffffff20;display:flex;justify-content:space-around;padding:9px 3px 55px;z-index:100;font-family:'Cairo',sans-serif;">
+        <a href="index.html" style="text-decoration:none;color:#a99aba;text-align:center;font-size:10px;flex:1;"><span style="display:block;font-size:21px;margin-bottom:2px;">🏠</span>الرئيسية</a>
+        <a href="quiz.html" style="text-decoration:none;color:#a99aba;text-align:center;font-size:10px;flex:1;"><span style="display:block;font-size:21px;margin-bottom:2px;">🧠</span>الأسئلة</a>
+        <a href="games.html" style="text-decoration:none;color:#a99aba;text-align:center;font-size:10px;flex:1;"><span style="display:block;font-size:21px;margin-bottom:2px;">🎮</span>الألعاب</a>
+        <a href="betting.html" style="text-decoration:none;color:#ffad56;text-align:center;font-size:10px;flex:1;font-weight:900;"><span style="display:block;font-size:21px;margin-bottom:2px;">🎲</span>الرهانات</a>
+        <a href="profile.html" style="text-decoration:none;color:#a99aba;text-align:center;font-size:10px;flex:1;"><span style="display:block;font-size:21px;margin-bottom:2px;">👤</span>حسابي</a>
+    </nav>
+
     <!-- Firebase SDK -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -160,11 +169,9 @@
             if (loadingScreen) loadingScreen.style.display = "none";
 
             if (user) {
-                // المستخدم مسجل دخول
                 loginScreen.style.display = "none";
                 gameContainer.style.display = "block";
                 
-                // تحميل نقاط المستخدم
                 try {
                     const userRef = doc(db, "users", user.uid);
                     const userSnap = await getDoc(userRef);
@@ -174,13 +181,11 @@
                     window.currentUser = user;
                     window.currentUserPoints = points;
                     
-                    // بدء اللعبة
                     document.dispatchEvent(new Event("firebaseReady"));
                 } catch (e) {
                     console.error("User load error:", e);
                 }
             } else {
-                // المستخدم غير مسجل
                 loginScreen.style.display = "flex";
                 gameContainer.style.display = "none";
             }
