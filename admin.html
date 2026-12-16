@@ -130,21 +130,28 @@ iframe[src*="netlify"], div[class*="netlify"], a[href*="netlify"], a[href*="netl
         <div class="admin-icon">👑</div>
     </div>
 
+    <!-- نقاط الأدمن -->
+    <div class="card" style="text-align:center;">
+        <div style="font-size:14px;font-weight:800;color:#d7c6e8;margin-bottom:8px;">💼 نقاط الأدمن (المحفظة)</div>
+        <div style="font-size:32px;font-weight:900;color:#ffb05c;" id="adminPoints">0</div>
+        <div style="font-size:11px;color:#bca9d0;margin-top:6px;">هذه النقاط تخصك أنت (من خسائر المستخدمين)</div>
+    </div>
+
     <div class="summary-grid">
         <div class="summary">
             <div class="summary-icon">⏳</div>
             <div class="summary-number" id="pendingCount">0</div>
-            <div class="summary-label">طلبات معلقة</div>
+            <div class="summary-label">إيداعات معلقة</div>
         </div>
         <div class="summary">
             <div class="summary-icon">✅</div>
             <div class="summary-number" id="approvedCount">0</div>
-            <div class="summary-label">طلبات مقبولة</div>
+            <div class="summary-label">إيداعات مقبولة</div>
         </div>
         <div class="summary">
-            <div class="summary-icon">❌</div>
-            <div class="summary-number" id="rejectedCount">0</div>
-            <div class="summary-label">طلبات مرفوضة</div>
+            <div class="summary-icon">💸</div>
+            <div class="summary-number" id="pendingWithdrawCount">0</div>
+            <div class="summary-label">سحوبات معلقة</div>
         </div>
         <div class="summary">
             <div class="summary-icon">👥</div>
@@ -156,15 +163,17 @@ iframe[src*="netlify"], div[class*="netlify"], a[href*="netlify"], a[href*="netl
     <div id="message" class="message"></div>
 
     <div class="tabs">
-        <button class="tab active" data-tab="pending">⏳ المعلقة</button>
-        <button class="tab" data-tab="approved">✅ المقبولة</button>
-        <button class="tab" data-tab="rejected">❌ المرفوضة</button>
+        <button class="tab active" data-tab="pending">⏳ إيداعات معلقة</button>
+        <button class="tab" data-tab="approved">✅ إيداعات مقبولة</button>
+        <button class="tab" data-tab="rejected">❌ إيداعات مرفوضة</button>
+        <button class="tab" data-tab="withdrawPending">💸 سحوبات معلقة</button>
+        <button class="tab" data-tab="withdrawApproved">✅ سحوبات مقبولة</button>
         <button class="tab" data-tab="users">👥 المستخدمون</button>
     </div>
 
     <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:13px">
-            <div class="section-title" id="sectionTitle">⏳ الطلبات المعلقة</div>
+            <div class="section-title" id="sectionTitle">⏳ إيداعات معلقة</div>
             <button class="refresh-btn" id="refreshBtn">🔄 تحديث</button>
         </div>
         <div id="content">
@@ -192,12 +201,12 @@ iframe[src*="netlify"], div[class*="netlify"], a[href*="netlify"], a[href*="netl
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-    getFirestore, collection, doc, getDocs, runTransaction
+    getFirestore, collection, doc, getDocs, runTransaction, getDoc, setDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyCy_SB_Xc-5kcfnnYI0H1cf9-qRgi8CXpM",
-    authDomain: "kunzi-sy.netlify.app",
+    authDomain: "abu-iskender.firebaseapp.com",
     projectId: "abu-iskender",
     storageBucket: "abu-iskender.firebasestorage.app",
     messagingSenderId: "74095890079",
@@ -212,6 +221,7 @@ const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 let currentTab = "pending";
 let deposits = [];
+let withdrawals = [];
 let users = [];
 let isAdmin = false;
 
@@ -245,22 +255,44 @@ function createElement(tag, className, text) {
     return element;
 }
 
+// تحميل بيانات الأدمن (نقاطه)
+async function loadAdminData() {
+    try {
+        const adminRef = doc(db, "users", auth.currentUser.uid);
+        const adminSnap = await getDoc(adminRef);
+        if (adminSnap.exists()) {
+            const data = adminSnap.data();
+            $("adminPoints").textContent = formatNumber(data.adminPoints || 0);
+        }
+    } catch (e) {
+        console.error("Admin data error:", e);
+    }
+}
+
 async function loadAllData() {
     $("content").innerHTML = '<div class="loading">⏳ جاري تحميل البيانات...</div>';
     try {
-        const [depositSnapshot, usersSnapshot] = await Promise.all([
+        const [depositSnapshot, usersSnapshot, withdrawSnapshot] = await Promise.all([
             getDocs(collection(db, "deposits")),
-            getDocs(collection(db, "users"))
+            getDocs(collection(db, "users")),
+            getDocs(collection(db, "withdrawals")).catch(() => ({ docs: [] }))
         ]);
         deposits = depositSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
         users = usersSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        withdrawals = withdrawSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
         deposits.sort((a, b) => {
+            const dateA = a.createdAt?.toMillis?.() || 0;
+            const dateB = b.createdAt?.toMillis?.() || 0;
+            return dateB - dateA;
+        });
+        withdrawals.sort((a, b) => {
             const dateA = a.createdAt?.toMillis?.() || 0;
             const dateB = b.createdAt?.toMillis?.() || 0;
             return dateB - dateA;
         });
         updateStatistics();
         renderTab();
+        await loadAdminData();
     } catch (error) {
         console.error(error);
         $("content").textContent = "تعذر تحميل البيانات. تحقق من صلاحيات Firestore.";
@@ -270,7 +302,7 @@ async function loadAllData() {
 function updateStatistics() {
     $("pendingCount").textContent = deposits.filter(d => d.status === "pending").length;
     $("approvedCount").textContent = deposits.filter(d => d.status === "approved").length;
-    $("rejectedCount").textContent = deposits.filter(d => d.status === "rejected").length;
+    $("pendingWithdrawCount").textContent = withdrawals.filter(w => w.status === "pending").length;
     $("usersCount").textContent = users.length;
 }
 
@@ -287,15 +319,30 @@ function renderTab() {
     const content = $("content");
     content.replaceChildren();
     const titles = {
-        pending: "⏳ الطلبات المعلقة",
-        approved: "✅ الطلبات المقبولة",
-        rejected: "❌ الطلبات المرفوضة",
+        pending: "⏳ إيداعات معلقة",
+        approved: "✅ إيداعات مقبولة",
+        rejected: "❌ إيداعات مرفوضة",
+        withdrawPending: "💸 سحوبات معلقة",
+        withdrawApproved: "✅ سحوبات مقبولة",
         users: "👥 إدارة المستخدمين"
     };
     $("sectionTitle").textContent = titles[currentTab];
 
     if (currentTab === "users") {
         renderUsers();
+        return;
+    }
+
+    if (currentTab === "withdrawPending" || currentTab === "withdrawApproved") {
+        const status = currentTab === "withdrawPending" ? "pending" : "approved";
+        const filtered = withdrawals.filter(item => item.status === status);
+        if (!filtered.length) {
+            content.appendChild(createElement("div", "empty", "📭 لا توجد طلبات في هذا القسم"));
+            return;
+        }
+        filtered.forEach(item => {
+            content.appendChild(createWithdrawCard(item));
+        });
         return;
     }
 
@@ -310,6 +357,7 @@ function renderTab() {
     });
 }
 
+// بطاقة إيداع
 function createDepositCard(item) {
     const card = createElement("div", "request-card");
     const header = createElement("div", "request-header");
@@ -365,6 +413,62 @@ function createDepositCard(item) {
     return card;
 }
 
+// بطاقة سحب
+function createWithdrawCard(item) {
+    const card = createElement("div", "request-card");
+    const header = createElement("div", "request-header");
+    const userInfo = document.createElement("div");
+    userInfo.append(
+        createElement("div", "request-name", item.userName || "مستخدم كنزي"),
+        createElement("div", "request-email", item.userEmail || "بدون إيميل")
+    );
+
+    const statusNames = {
+        pending: ["قيد المراجعة", "pending"],
+        approved: ["مقبول", "approved"],
+        rejected: ["مرفوض", "rejected"]
+    };
+    const info = statusNames[item.status] || ["غير معروف", "pending"];
+    const badge = createElement("span", "status " + info[1], info[0]);
+    header.append(userInfo, badge);
+    card.appendChild(header);
+
+    const points = Number(item.points || 0);
+    const dataGrid = document.createElement("div");
+    dataGrid.className = "request-data";
+
+    const fields = [
+        ["💎 النقاط المسحوبة", formatNumber(points)],
+        ["💵 ما يعادلها", "$" + formatNumber(points / 100)],
+        ["🏦 رقم شام كاش", item.shamcashNumber || "غير متوفر"]
+    ];
+
+    fields.forEach(([label, value]) => {
+        const box = createElement("div", "data-item");
+        box.append(
+            createElement("div", "data-label", label),
+            createElement("div", label.includes("شام كاش") ? "data-value tx" : "data-value", value)
+        );
+        dataGrid.appendChild(box);
+    });
+    card.appendChild(dataGrid);
+    card.appendChild(createElement("div", "request-date", "📅 " + formatDate(item.createdAt)));
+
+    if (item.status === "pending") {
+        const actions = createElement("div", "actions");
+        const approve = createElement("button", "action-btn approve-btn", "✓ موافقة");
+        const reject = createElement("button", "action-btn reject-btn", "✕ رفض");
+        approve.type = "button";
+        reject.type = "button";
+        approve.addEventListener("click", () => { processWithdraw(item, "approved", approve, reject); });
+        reject.addEventListener("click", () => { processWithdraw(item, "rejected", approve, reject); });
+        actions.append(approve, reject);
+        card.appendChild(actions);
+    }
+    return card;
+}
+
+// معالجة إيداع
 async function processDeposit(item, newStatus, approveBtn, rejectBtn) {
     if (!isAdmin) return;
     const actionText = newStatus === "approved" ? "الموافقة" : "الرفض";
@@ -376,6 +480,7 @@ async function processDeposit(item, newStatus, approveBtn, rejectBtn) {
     try {
         const depositRef = doc(db, "deposits", item.id);
         const userRef = doc(db, "users", item.userId);
+        const adminRef = doc(db, "users", auth.currentUser.uid);
 
         await runTransaction(db, async (transaction) => {
             const depositSnap = await transaction.get(depositRef);
@@ -415,6 +520,65 @@ async function processDeposit(item, newStatus, approveBtn, rejectBtn) {
     }
 }
 
+// معالجة سحب
+async function processWithdraw(item, newStatus, approveBtn, rejectBtn) {
+    if (!isAdmin) return;
+    const actionText = newStatus === "approved" ? "الموافقة" : "الرفض";
+    if (!confirm("هل أنت متأكد من " + actionText + " على طلب السحب؟")) return;
+
+    approveBtn.disabled = true;
+    rejectBtn.disabled = true;
+
+    try {
+        const withdrawRef = doc(db, "withdrawals", item.id);
+        const userRef = doc(db, "users", item.userId);
+        const adminRef = doc(db, "users", auth.currentUser.uid);
+
+        await runTransaction(db, async (transaction) => {
+            const withdrawSnap = await transaction.get(withdrawRef);
+            if (!withdrawSnap.exists()) throw new Error("الطلب غير موجود.");
+            if (withdrawSnap.data().status !== "pending") throw new Error("تمت معالجة هذا الطلب مسبقاً.");
+
+            if (newStatus === "approved") {
+                const userSnap = await transaction.get(userRef);
+                if (!userSnap.exists()) throw new Error("حساب المستخدم غير موجود.");
+                const points = Number(withdrawSnap.data().points);
+                if (!Number.isFinite(points) || points < 1000) throw new Error("عدد النقاط غير صالح.");
+                const userData = userSnap.data();
+                const oldPoints = Number(userData.points || 0);
+                const oldTotal = Number(userData.totalPoints ?? oldPoints);
+                if (oldPoints < points) throw new Error("رصيد المستخدم غير كافٍ.");
+                transaction.update(userRef, {
+                    points: oldPoints - points,
+                    totalPoints: oldTotal - points
+                });
+                // خصم من نقاط الأدمن
+                const adminSnap = await transaction.get(adminRef);
+                const adminData = adminSnap.data() || {};
+                const oldAdminPoints = Number(adminData.adminPoints || 0);
+                transaction.update(adminRef, {
+                    adminPoints: Math.max(0, oldAdminPoints - points)
+                });
+            }
+
+            transaction.update(withdrawRef, { status: newStatus });
+        });
+
+        showMessage(
+            newStatus === "approved"
+                ? "✅ تمت الموافقة! وتم خصم النقاط من المستخدم."
+                : "❌ تم الرفض!",
+            "success"
+        );
+        await loadAllData();
+    } catch (error) {
+        console.error(error);
+        showMessage(error.message || "حدث خطأ أثناء معالجة الطلب.", "error");
+        approveBtn.disabled = false;
+        rejectBtn.disabled = false;
+    }
+}
+
 function renderUsers() {
     const content = $("content");
     if (!users.length) {
@@ -434,10 +598,12 @@ function renderUsers() {
         card.appendChild(top);
 
         const points = Number(user.points ?? user.totalPoints ?? 0);
+        const adminPoints = Number(user.adminPoints ?? 0);
         const level = user.level ?? user.questionsLevel ?? 1;
 
         const details = [
             "💎 النقاط: " + formatNumber(points),
+            "💼 نقاط الأدمن: " + formatNumber(adminPoints),
             "⭐ المستوى: " + level,
             "📅 التسجيل: " + formatDate(user.createdAt),
             "🆔 UID: " + user.id
@@ -447,14 +613,65 @@ function renderUsers() {
         info.style.whiteSpace = "pre-line";
         card.appendChild(info);
 
-        const addButton = createElement("button", "add-points-btn", "➕ إضافة نقاط لهذا المستخدم");
+        // زر تعديل النقاط
+        const editButton = createElement("button", "add-points-btn", "✏️ تعديل النقاط");
+        editButton.type = "button";
+        editButton.style.background = "linear-gradient(135deg,#3498db,#2980b9)";
+        editButton.addEventListener("click", () => { editUserPoints(user, editButton); });
+        card.appendChild(editButton);
+
+        // زر إضافة نقاط
+        const addButton = createElement("button", "add-points-btn", "➕ إضافة نقاط");
         addButton.type = "button";
         addButton.addEventListener("click", () => { addUserPoints(user, addButton); });
         card.appendChild(addButton);
+
         content.appendChild(card);
     });
 }
 
+// تعديل نقاط المستخدم (تعيين قيمة محددة)
+async function editUserPoints(user, button) {
+    if (!isAdmin) return;
+    const current = Number(user.points ?? user.totalPoints ?? 0);
+    const input = prompt(
+        "تعديل نقاط " + (user.displayName || user.name || user.email) +
+        "\nالنقاط الحالية: " + formatNumber(current) +
+        "\n\nأدخل العدد الجديد من النقاط:",
+        current
+    );
+    if (input === null) return;
+    const newPoints = Number(input);
+    if (!Number.isFinite(newPoints) || newPoints < 0) {
+        showMessage("أدخل عدداً صحيحاً موجباً.", "error");
+        return;
+    }
+    if (!confirm("تغيير النقاط من " + formatNumber(current) + " إلى " + formatNumber(newPoints) + "؟")) return;
+
+    button.disabled = true;
+    button.textContent = "⏳ جاري التعديل...";
+
+    try {
+        const userRef = doc(db, "users", user.id);
+        await runTransaction(db, async (transaction) => {
+            const userSnap = await transaction.get(userRef);
+            if (!userSnap.exists()) throw new Error("المستخدم غير موجود.");
+            transaction.update(userRef, {
+                points: newPoints,
+                totalPoints: newPoints
+            });
+        });
+        showMessage("✅ تم تعديل النقاط بنجاح!", "success");
+        await loadAllData();
+    } catch (error) {
+        console.error(error);
+        showMessage(error.message || "تعذر تعديل النقاط.", "error");
+        button.disabled = false;
+        button.textContent = "✏️ تعديل النقاط";
+    }
+}
+
+// إضافة نقاط للمستخدم
 async function addUserPoints(user, button) {
     if (!isAdmin) return;
     const input = prompt(
@@ -492,7 +709,7 @@ async function addUserPoints(user, button) {
         console.error(error);
         showMessage(error.message || "تعذرت إضافة النقاط.", "error");
         button.disabled = false;
-        button.textContent = "➕ إضافة نقاط لهذا المستخدم";
+        button.textContent = "➕ إضافة نقاط";
     }
 }
 
