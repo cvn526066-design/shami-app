@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التفاحة | كنزي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Cairo', sans-serif;
+    color: white;
+    min-height: 100vh;
+    padding-bottom: 110px;
+    background: linear-gradient(-45deg,#170b36,#32105e,#50146c,#201044);
+    background-size: 400% 400%;
+    animation: gradient 12s ease infinite;
+}
+@keyframes gradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+.container { max-width: 500px; margin: auto; padding: 22px 16px; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.header h2 { font-size: 23px; font-weight: 900; }
+.home-btn {
+    text-decoration: none;
+    color: white;
+    background: #ffffff18;
+    padding: 8px 13px;
+    border-radius: 12px;
+    font-size: 12px;
+}
+.user-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff12;
+    border: 1px solid #ffffff20;
+    border-radius: 16px;
+    padding: 13px;
+    margin-bottom: 20px;
+}
+.user-info { display: flex; align-items: center; gap: 10px; }
+.user-info img {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 2px solid #ff9d48;
+    object-fit: cover;
+}
+.user-name { font-size: 13px; font-weight: 800; }
+.user-points { font-size: 11px; color: #ffbd75; }
+.points-btn {
+    background: linear-gradient(135deg,#ff963d,#ec4fa7);
+    border: none;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-weight: 900;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.3;
+}
+.points-btn small { font-size: 10px; opacity: 0.9; }
+.card {
+    background: rgba(255,255,255,.09);
+    border: 1px solid rgba(255,255,255,.15);
+    backdrop-filter: blur(15px);
+    border-radius: 21px;
+    padding: 19px;
+    margin-bottom: 17px;
+    box-shadow: 0 8px 30px #00000020;
+}
+.title { font-size: 17px; font-weight: 900; margin-bottom: 15px; }
+.input-group { margin-bottom: 16px; }
+.input-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+.input-group input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid #ffffff25;
+    outline: none;
+    background: #ffffff12;
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+}
+.input-group input:focus {
+    border-color: #ff9b48;
+    box-shadow: 0 0 10px #ff9b4830;
+}
+.board {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 16px;
+}
+.cell {
+    aspect-ratio: 1;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    transition: .3s;
+}
+.cell.active-row {
+    background: rgba(255,255,255,.15);
+    border-color: #ff9b48;
+    cursor: pointer;
+}
+.cell.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+.cell.apple {
+    background: linear-gradient(135deg,#2ecc71,#27ae60);
+    border-color: #2ecc71;
+}
+.cell.rotten {
+    background: linear-gradient(135deg,#e74c3c,#c0392b);
+    border-color: #e74c3c;
+}
+.cell.hidden {
+    background: rgba(255,255,255,.04);
+    color: transparent;
+}
+.message {
+    display: none;
+    padding: 13px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    font-size: 13px;
+    text-align: center;
+    line-height: 1.8;
+}
+.success { display: block; background: #16c78420; border: 1px solid #16c78470; color: #80ffc0; }
+.error { display: block; background: #ff454520; border: 1px solid #ff454570; color: #ffaaaa; }
+.info { display: block; background: #ffb34720; border: 1px solid #ffb34770; color: #ffd58a; }
+.submit-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg,#ff963d,#ec4fa7);
+    color: white;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 20px #ff963d35;
+}
+.submit-btn:disabled { opacity: .6; cursor: not-allowed; }
+.cashout-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg,#2ecc71,#27ae60);
+    color: white;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    margin-top: 10px;
+    box-shadow: 0 5px 20px #2ecc7135;
+}
+.status-info {
+    display: flex;
+    justify-content: space-between;
+    background: #ffffff0c;
+    padding: 12px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    font-size: 13px;
+}
+.status-info strong { color: #ffbd75; }
+.bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; width: 100%;
+    background: rgba(24,10,49,.96);
+    backdrop-filter: blur(15px);
+    border-top: 1px solid #ffffff20;
+    display: flex;
+    justify-content: space-around;
+    padding: 9px 3px 55px;
+    z-index: 100;
+}
+.nav-item { text-decoration: none; color: #a99aba; text-align: center; font-size: 10px; flex: 1; }
+.nav-item span { display: block; font-size: 21px; margin-bottom: 2px; }
+.nav-item.active { color: #ffad56; font-weight: 900; }
+iframe[src*="netlify"], div[class*="netlify"], a[href*="netlify"], a[href*="netlify.com"], [data-netlify], .netlify-badge {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    pointer-events: none !important;
+    position: absolute !important;
+    left: -9999px !important;
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="mainContent" style="display:none">
+    <div class="header">
+        <h2>🍎 التفاحة</h2>
+        <a href="betting.html" class="home-btn">← رجوع</a>
+    </div>
+
+    <div class="user-bar">
+        <div class="user-info">
+            <img id="userPhoto" src="https://placehold.co/100x100" alt="الصورة">
+            <div>
+                <div class="user-name" id="userName">...</div>
+                <div class="user-points">💎 نقاطك: <span id="userPoints">0</span></div>
+            </div>
+        </div>
+        <button class="points-btn" id="pointsBtn">
+            ⭐ نقاطي
+            <small id="pointsValue">0$</small>
+        </button>
+    </div>
+
+    <div class="card">
+        <div class="title">🍎 اختر مربعاً في كل صف</div>
+
+        <div id="message" class="message"></div>
+
+        <div class="status-info">
+            <div>الصف: <strong id="currentRow">1</strong> / 10</div>
+            <div>المضاعف: <strong id="currentMultiplier">×1.5</strong></div>
+            <div>الربح: <strong id="currentWin">0</strong></div>
+        </div>
+
+        <div class="input-group">
+            <label>💵 مبلغ الرهان (بالنقاط)</label>
+            <input type="number" id="betAmount" placeholder="مثال: 10" min="10" step="1">
+        </div>
+
+        <button class="submit-btn" id="startBtn">🎲 ابدأ اللعب</button>
+        <button class="cashout-btn" id="cashoutBtn" style="display:none;">💰 انسحب (خذ الربح)</button>
+
+        <div class="board" id="board"></div>
+    </div>
+</div>
+
+<div class="empty" id="loading" style="text-align:center;padding:60px 10px;color:#ffbd75;">⏳ جاري تحميل الصفحة...</div>
+<div class="empty" id="errorPage" style="display:none;text-align:center;padding:20px;color:#ff9a9a;"></div>
+
+<nav class="bottom-nav">
+    <a href="index.html" class="nav-item"><span>🏠</span>الرئيسية</a>
+    <a href="quiz.html" class="nav-item"><span>🧠</span>الأسئلة</a>
+    <a href="games.html" class="nav-item"><span>🎮</span>الألعاب</a>
+    <a href="betting.html" class="nav-item active"><span>🎲</span>الرهانات</a>
+    <a href="profile.html" class="nav-item"><span>👤</span>حسابي</a>
+</nav>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+    getFirestore, doc, getDoc, runTransaction
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCy_SB_Xc-5kcfnnYI0H1cf9-qRgi8CXpM",
+    authDomain: "abu-iskender.firebaseapp.com",
+    projectId: "abu-iskender",
+    storageBucket: "abu-iskender.firebasestorage.app",
+    messagingSenderId: "74095890079",
+    appId: "1:74095890079:web:04b77251ac93bcac371caa"
+};
+
+const ADMIN_UID = "v602aRHYlLW9UEc5wmiJXBEvYye2";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let currentUserPoints = 0;
+let currentBet = 0;
+let currentRow = 1;
+let currentMultiplier = 1.5;
+let gameActive = false;
+let hiddenGrid = []; // grid[row][col] = true if apple, false if rotten
+
+const ROW_CONFIG = [
+    { row: 1,  bad: 1, mult: 1.5 },
+    { row: 2,  bad: 1, mult: 2 },
+    { row: 3,  bad: 2, mult: 3 },
+    { row: 4,  bad: 2, mult: 5 },
+    { row: 5,  bad: 3, mult: 8 },
+    { row: 6,  bad: 3, mult: 12 },
+    { row: 7,  bad: 4, mult: 20 },
+    { row: 8,  bad: 4, mult: 30 },
+    { row: 9,  bad: 4, mult: 50 },
+    { row: 10, bad: 4, mult: 100 }
+];
+
+const $ = id => document.getElementById(id);
+
+function showMessage(message, type) {
+    const box = $("message");
+    box.textContent = message;
+    box.className = "message " + type;
+    setTimeout(() => { box.className = "message"; }, 5000);
+}
+
+function formatNumber(n) {
+    return Number(n || 0).toLocaleString("en-US");
+}
+
+$("pointsBtn").addEventListener("click", () => {
+    alert("💎 نقاطك: " + formatNumber(currentUserPoints) + "\n💵 ما يعادلها: $" + (currentUserPoints / 100).toFixed(2));
+});
+
+// بناء الشبكة
+function buildBoard() {
+    const board = $("board");
+    board.innerHTML = "";
+    for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 5; c++) {
+            const cell = document.createElement("div");
+            cell.className = "cell hidden";
+            cell.dataset.row = r;
+            cell.dataset.col = c;
+            cell.textContent = "?";
+            cell.addEventListener("click", () => handleCellClick(r, c));
+            board.appendChild(cell);
+        }
+    }
+}
+
+// بدء اللعبة
+$("startBtn").addEventListener("click", () => {
+    if (gameActive) return;
+
+    const bet = Number($("betAmount").value);
+    if (!bet || bet < 10) {
+        showMessage("الحد الأدنى للرهان هو 10 نقاط.", "error");
+        return;
+    }
+    if (bet > currentUserPoints) {
+        showMessage("نقاطك غير كافية.", "error");
+        return;
+    }
+
+    gameActive = true;
+    currentBet = bet;
+    currentRow = 1;
+    currentMultiplier = ROW_CONFIG[0].mult;
+
+    // توليد الشبكة
+    hiddenGrid = [];
+    for (let r = 0; r < 10; r++) {
+        const badCount = ROW_CONFIG[r].bad;
+        const row = [];
+        for (let c = 0; c < 5; c++) {
+            row.push(false); // false = فاسد
+        }
+        // نختار عشوائياً badCount مربعات فاسدة
+        let placed = 0;
+        while (placed < badCount) {
+            const idx = Math.floor(Math.random() * 5);
+            if (row[idx] === false) {
+                // تحقق إذا مش محسوب
+                row[idx] = true; // true = فاسد
+                placed++;
+            }
+        }
+        // الباقي صالح
+        hiddenGrid.push(row.map(v => !v)); // true = صالح
+    }
+
+    $("startBtn").disabled = true;
+    $("startBtn").textContent = "🎯 اختر مربعاً من الصف 1";
+
+    $("currentRow").textContent = 1;
+    $("currentMultiplier").textContent = "×" + currentMultiplier;
+    $("currentWin").textContent = formatNumber(bet * currentMultiplier);
+
+    // تمكين الصف الأول فقط
+    document.querySelectorAll(".cell").forEach(cell => {
+        const r = Number(cell.dataset.row);
+        if (r === 0) {
+            cell.classList.add("active-row");
+            cell.classList.remove("hidden");
+        } else {
+            cell.classList.add("disabled");
+        }
+    });
+
+    $("cashoutBtn").style.display = "block";
+    showMessage("🎯 اختر مربعاً من الصف الأول!", "info");
+});
+
+// الضغط على مربع
+async function handleCellClick(r, c) {
+    if (!gameActive) return;
+    if (r !== currentRow - 1) return;
+
+    const cell = document.querySelector(`.cell[data-row="${r}"][data-col="${c}"]`);
+    if (cell.classList.contains("disabled")) return;
+
+    const isApple = hiddenGrid[r][c];
+
+    if (isApple) {
+        cell.classList.add("apple");
+        cell.textContent = "🍎";
+        cell.classList.remove("active-row");
+
+        // تعطيل الصف الحالي
+        document.querySelectorAll(`.cell[data-row="${r}"]`).forEach(c2 => {
+            c2.classList.add("disabled");
+            c2.classList.remove("active-row");
+        });
+
+        // إذا وصلنا للصف الأخير
+        if (r === 9) {
+            // فوز كامل
+            const winAmount = currentBet * ROW_CONFIG[9].mult;
+            await finishWin(winAmount, ROW_CONFIG[9].mult);
+            return;
+        }
+
+        // الانتقال للصف التالي
+        currentRow = r + 2;
+        currentMultiplier = ROW_CONFIG[r + 1].mult;
+
+        $("currentRow").textContent = currentRow;
+        $("currentMultiplier").textContent = "×" + currentMultiplier;
+        $("currentWin").textContent = formatNumber(currentBet * currentMultiplier);
+        $("startBtn").textContent = "🎯 اختر مربعاً من الصف " + currentRow;
+
+        // تمكين الصف التالي
+        document.querySelectorAll(`.cell[data-row="${r + 1}"]`).forEach(c2 => {
+            c2.classList.add("active-row");
+            c2.classList.remove("hidden");
+            c2.classList.remove("disabled");
+            c2.textContent = "?";
+        });
+
+        showMessage("🍎 صحيح! انتقلت للصف " + currentRow + " (مضاعف ×" + currentMultiplier + ")", "success");
+    } else {
+        // خسارة
+        cell.classList.add("rotten");
+        cell.textContent = "💀";
+        cell.classList.remove("active-row");
+        await finishLose();
+    }
+}
+
+// كشف باقي الشبكة
+function revealBoard() {
+    document.querySelectorAll(".cell").forEach(cell => {
+        const r = Number(cell.dataset.row);
+        const c = Number(cell.dataset.col);
+        if (hiddenGrid[r][c]) {
+            cell.textContent = "🍎";
+            cell.classList.add("apple");
+        } else {
+            cell.textContent = "💀";
+            cell.classList.add("rotten");
+        }
+        cell.classList.remove("active-row");
+        cell.classList.remove("hidden");
+        cell.classList.add("disabled");
+    });
+}
+
+// فوز
+async function finishWin(winAmount, multiplier) {
+    try {
+        const userRef = doc(db, "users", currentUser.uid);
+        await runTransaction(db, async (transaction) => {
+            const userSnap = await transaction.get(userRef);
+            if (!userSnap.exists()) throw new Error("المستخدم غير موجود.");
+            const data = userSnap.data();
+            const oldPoints = Number(data.points || 0);
+            const oldTotal = Number(data.totalPoints ?? oldPoints);
+            transaction.update(userRef, {
+                points: oldPoints + winAmount,
+                totalPoints: oldTotal + winAmount
+            });
+        });
+        currentUserPoints += winAmount;
+        $("userPoints").textContent = formatNumber(currentUserPoints);
+        $("pointsValue").textContent = "$" + (currentUserPoints / 100).toFixed(2);
+        showMessage("🎉 مبروك! ربحت " + formatNumber(winAmount) + " نقطة (×" + multiplier + ")", "success");
+    } catch (error) {
+        console.error(error);
+        showMessage("حدث خطأ أثناء الفوز.", "error");
+    }
+    revealBoard();
+    resetGame();
+}
+
+// خسارة
+async function finishLose() {
+    try {
+        const userRef = doc(db, "users", currentUser.uid);
+        const adminRef = doc(db, "users", ADMIN_UID);
+
+        await runTransaction(db, async (transaction) => {
+            const userSnap = await transaction.get(userRef);
+            if (!userSnap.exists()) throw new Error("المستخدم غير موجود.");
+            const data = userSnap.data();
+            const oldPoints = Number(data.points || 0);
+            const oldTotal = Number(data.totalPoints ?? oldPoints);
+            if (oldPoints < currentBet) throw new Error("رصيد غير كافٍ.");
+            transaction.update(userRef, {
+                points: oldPoints - currentBet,
+                totalPoints: oldTotal - currentBet
+            });
+
+            if (currentUser.uid !== ADMIN_UID) {
+                const adminSnap = await transaction.get(adminRef);
+                const adminData = adminSnap.data() || {};
+                const oldProfit = Number(adminData.bettingProfit || 0);
+                transaction.update(adminRef, {
+                    bettingProfit: oldProfit + currentBet
+                });
+            }
+        });
+
+        currentUserPoints -= currentBet;
+        $("userPoints").textContent = formatNumber(currentUserPoints);
+        $("pointsValue").textContent = "$" + (currentUserPoints / 100).toFixed(2);
+        showMessage("💀 للأسف! خسرت " + formatNumber(currentBet) + " نقطة.", "error");
+    } catch (error) {
+        console.error(error);
+        showMessage("حدث خطأ أثناء الخسارة.", "error");
+    }
+    revealBoard();
+    resetGame();
+}
+
+// إعادة تعيين اللعبة
+function resetGame() {
+    gameActive = false;
+    $("startBtn").disabled = false;
+    $("startBtn").textContent = "🎲 ابدأ اللعب";
+    $("cashoutBtn").style.display = "none";
+    $("currentRow").textContent = "1";
+    $("currentMultiplier").textContent = "×1.5";
+    $("currentWin").textContent = "0";
+    buildBoard();
+}
+
+// انسحاب
+$("cashoutBtn").addEventListener("click", async () => {
+    if (!gameActive) return;
+    const winAmount = currentBet * currentMultiplier;
+    await finishWin(winAmount, currentMultiplier);
+});
+
+onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+        window.location.replace("index.html");
+        return;
+    }
+
+    currentUser = user;
+
+    try {
+        const userRef = doc(db, "users", user.uid);
+        const userSnapshot = await getDoc(userRef);
+        const data = userSnapshot.exists() ? userSnapshot.data() : {};
+
+        currentUserPoints = Number(data.points ?? data.totalPoints ?? 0);
+
+        $("userName").textContent = data.displayName || data.name || user.displayName || "مستخدم كنزي";
+        $("userPoints").textContent = formatNumber(currentUserPoints);
+        $("pointsValue").textContent = "$" + (currentUserPoints / 100).toFixed(2);
+        $("userPhoto").src = data.photoURL || data.photo || user.photoURL || "https://placehold.co/100x100";
+
+        $("loading").style.display = "none";
+        $("mainContent").style.display = "block";
+
+        buildBoard();
+    } catch (error) {
+        console.error("User Error:", error);
+        $("loading").style.display = "none";
+        $("errorPage").style.display = "block";
+        $("errorPage").textContent = "تعذر تحميل بيانات حسابك.";
+    }
+});
+
+const observer = new MutationObserver(() => {
+    document.querySelectorAll('a[href*="netlify"], iframe[src*="netlify"], div[class*="netlify"]').forEach(el => el.remove());
+});
+observer.observe(document.body, { childList: true, subtree: true });
+</script>
+</body>
+</html>
