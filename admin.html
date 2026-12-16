@@ -45,6 +45,27 @@ body {
 .welcome h3 { font-size: 17px; font-weight: 900; }
 .welcome p { color: #d4c0e9; font-size: 11px; }
 .admin-icon { font-size: 35px; }
+
+/* الخانتين الجديدتين */
+.admin-wallets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.wallet-card {
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 18px;
+    padding: 16px 10px;
+    text-align: center;
+}
+.wallet-card .wallet-icon { font-size: 26px; margin-bottom: 6px; }
+.wallet-card .wallet-label { font-size: 11px; color: #d7c6e8; font-weight: 700; margin-bottom: 8px; }
+.wallet-card .wallet-number { font-size: 28px; font-weight: 900; }
+.wallet-card.betting .wallet-number { color: #64efa7; }
+.wallet-card.withdrawals .wallet-number { color: #ff9b38; }
+
 .summary-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 11px; margin-bottom: 19px; }
 .summary { background: #ffffff12; border: 1px solid #ffffff15; padding: 14px 8px; border-radius: 15px; text-align: center; }
 .summary-icon { font-size: 23px; }
@@ -111,6 +132,7 @@ iframe[src*="netlify"], div[class*="netlify"], a[href*="netlify"], a[href*="netl
 }
 @media(max-width:380px) {
     .tab { padding: 9px 10px; font-size: 10px; }
+    .wallet-card .wallet-number { font-size: 22px; }
 }
 </style>
 </head>
@@ -130,11 +152,18 @@ iframe[src*="netlify"], div[class*="netlify"], a[href*="netlify"], a[href*="netl
         <div class="admin-icon">👑</div>
     </div>
 
-    <!-- نقاط الأدمن -->
-    <div class="card" style="text-align:center;">
-        <div style="font-size:14px;font-weight:800;color:#d7c6e8;margin-bottom:8px;">💼 نقاط الأدمن (المحفظة)</div>
-        <div style="font-size:32px;font-weight:900;color:#ffb05c;" id="adminPoints">0</div>
-        <div style="font-size:11px;color:#bca9d0;margin-top:6px;">هذه النقاط تخصك أنت (من خسائر المستخدمين)</div>
+    <!-- الخانتين -->
+    <div class="admin-wallets">
+        <div class="wallet-card betting">
+            <div class="wallet-icon">🎲</div>
+            <div class="wallet-label">أرباح الرهانات</div>
+            <div class="wallet-number" id="bettingProfit">0</div>
+        </div>
+        <div class="wallet-card withdrawals">
+            <div class="wallet-icon">💸</div>
+            <div class="wallet-label">نقاط السحوبات</div>
+            <div class="wallet-number" id="withdrawalsPaid">0</div>
+        </div>
     </div>
 
     <div class="summary-grid">
@@ -201,7 +230,7 @@ iframe[src*="netlify"], div[class*="netlify"], a[href*="netlify"], a[href*="netl
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-    getFirestore, collection, doc, getDocs, runTransaction, getDoc, setDoc
+    getFirestore, collection, doc, getDocs, runTransaction, getDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -255,14 +284,15 @@ function createElement(tag, className, text) {
     return element;
 }
 
-// تحميل بيانات الأدمن (نقاطه)
+// تحميل خانات الأدمن
 async function loadAdminData() {
     try {
         const adminRef = doc(db, "users", auth.currentUser.uid);
         const adminSnap = await getDoc(adminRef);
         if (adminSnap.exists()) {
             const data = adminSnap.data();
-            $("adminPoints").textContent = formatNumber(data.adminPoints || 0);
+            $("bettingProfit").textContent = formatNumber(data.bettingProfit || 0);
+            $("withdrawalsPaid").textContent = formatNumber(data.withdrawalsPaid || 0);
         }
     } catch (e) {
         console.error("Admin data error:", e);
@@ -480,7 +510,6 @@ async function processDeposit(item, newStatus, approveBtn, rejectBtn) {
     try {
         const depositRef = doc(db, "deposits", item.id);
         const userRef = doc(db, "users", item.userId);
-        const adminRef = doc(db, "users", auth.currentUser.uid);
 
         await runTransaction(db, async (transaction) => {
             const depositSnap = await transaction.get(depositRef);
@@ -552,12 +581,12 @@ async function processWithdraw(item, newStatus, approveBtn, rejectBtn) {
                     points: oldPoints - points,
                     totalPoints: oldTotal - points
                 });
-                // خصم من نقاط الأدمن
+                // زيادة نقاط السحوبات عند الأدمن
                 const adminSnap = await transaction.get(adminRef);
                 const adminData = adminSnap.data() || {};
-                const oldAdminPoints = Number(adminData.adminPoints || 0);
+                const oldWithdrawalsPaid = Number(adminData.withdrawalsPaid || 0);
                 transaction.update(adminRef, {
-                    adminPoints: Math.max(0, oldAdminPoints - points)
+                    withdrawalsPaid: oldWithdrawalsPaid + points
                 });
             }
 
@@ -598,12 +627,10 @@ function renderUsers() {
         card.appendChild(top);
 
         const points = Number(user.points ?? user.totalPoints ?? 0);
-        const adminPoints = Number(user.adminPoints ?? 0);
         const level = user.level ?? user.questionsLevel ?? 1;
 
         const details = [
             "💎 النقاط: " + formatNumber(points),
-            "💼 نقاط الأدمن: " + formatNumber(adminPoints),
             "⭐ المستوى: " + level,
             "📅 التسجيل: " + formatDate(user.createdAt),
             "🆔 UID: " + user.id
@@ -630,7 +657,7 @@ function renderUsers() {
     });
 }
 
-// تعديل نقاط المستخدم (تعيين قيمة محددة)
+// تعديل نقاط المستخدم
 async function editUserPoints(user, button) {
     if (!isAdmin) return;
     const current = Number(user.points ?? user.totalPoints ?? 0);
@@ -671,7 +698,7 @@ async function editUserPoints(user, button) {
     }
 }
 
-// إضافة نقاط للمستخدم
+// إضافة نقاط
 async function addUserPoints(user, button) {
     if (!isAdmin) return;
     const input = prompt(
