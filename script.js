@@ -1,6 +1,6 @@
 class MineGame {
     constructor() {
-        this.balance = 0; // سيتم تعبئته من Firestore
+        this.balance = 0;
         this.betAmount = 10;
         this.currentMultiplier = 1.00;
         this.minesCount = 3;
@@ -11,20 +11,20 @@ class MineGame {
         this.revealedCells = [];
         this.totalCells = 25;
         
+        // جدول المضاعفات (معدل - نسبة ربح منخفضة)
         this.multiplierTable = {
-            1: [1.03, 1.07, 1.12, 1.18, 1.24, 1.32, 1.41, 1.51, 1.63, 1.77, 1.94, 2.14, 2.39, 2.69, 3.09, 3.61, 4.30, 5.27, 6.66, 8.88, 12.51, 19.66, 35.04, 87.60],
-            3: [1.08, 1.17, 1.28, 1.40, 1.54, 1.71, 1.92, 2.17, 2.48, 2.85, 3.32, 3.91, 4.67, 5.68, 7.02, 8.91, 11.69, 15.96, 22.82, 34.24, 57.03, 114.07, 341.20],
-            5: [1.13, 1.29, 1.48, 1.71, 2.00, 2.38, 2.85, 3.48, 4.32, 5.47, 7.13, 9.56, 13.18, 18.97, 28.46, 45.54, 79.69, 159.38, 383.14, 1277.13, 6385.66],
-            10: [1.32, 1.75, 2.38, 3.30, 4.69, 6.89, 10.61, 17.18, 29.57, 55.32, 115.26, 269.28, 717.41, 2390.47, 10757.11, 71713.40, 956848.68],
-            15: [1.86, 2.97, 5.09, 9.44, 19.34, 42.25, 98.58, 254.68, 764.05, 2675.16, 11187.16, 55935.80, 372905.34, 4294553.85],
-            20: [4.12, 8.25, 18.56, 46.41, 132.60, 442.01, 1768.05, 8840.23, 61881.59, 618815.92, 9282238.80]
+            1: [1.02, 1.04, 1.07, 1.10, 1.14, 1.18, 1.23, 1.28, 1.34, 1.41, 1.49, 1.58, 1.68, 1.80, 1.94, 2.10, 2.28, 2.50, 2.76, 3.07, 3.45, 3.92, 4.52, 5.30],
+            3: [1.05, 1.11, 1.18, 1.26, 1.35, 1.46, 1.58, 1.72, 1.88, 2.07, 2.29, 2.55, 2.86, 3.23, 3.68, 4.23, 4.91, 5.76, 6.84, 8.23, 10.07, 12.58, 16.15, 21.38],
+            5: [1.08, 1.17, 1.28, 1.40, 1.54, 1.71, 1.90, 2.13, 2.40, 2.73, 3.12, 3.60, 4.18, 4.89, 5.78, 6.90, 8.34, 10.21, 12.71, 16.11, 20.88, 27.69, 37.78, 53.30],
+            10: [1.20, 1.45, 1.77, 2.18, 2.71, 3.41, 4.33, 5.57, 7.26, 9.59, 12.85, 17.49, 24.19, 34.07, 48.95, 71.87, 107.80, 166.60, 266.56, 444.27, 777.48, 1443.91, 2887.81, 6497.57],
+            15: [1.45, 2.03, 2.90, 4.22, 6.27, 9.54, 14.86, 23.70, 38.70, 65.19, 113.21, 203.77, 381.10, 744.00, 1520.42, 3269.90, 7451.77, 18273.12, 48861.15, 146583.45],
+            20: [2.20, 4.63, 10.00, 22.28, 51.28, 122.05, 301.07, 775.31, 2103.25, 6080.42, 19001.32, 64604.48, 242266.80, 1015119.55, 4865364.51, 27367675.36, 195483395.42]
         };
 
         this.init();
     }
 
     async init() {
-        // انتظر تحميل Firebase
         await this.waitForFirebase();
         
         if (!window.currentUser) {
@@ -122,7 +122,6 @@ class MineGame {
             return;
         }
 
-        // خصم الرهان من النقاط
         try {
             const user = window.currentUser;
             const { doc, runTransaction } = window.firebaseFunctions;
@@ -182,6 +181,7 @@ class MineGame {
             this.gemsFound++;
             this.calculateMultiplier();
             this.updateDisplay();
+            this.updateButtons();
             this.showStatus(`جوهرة! المضاعف: ${this.currentMultiplier.toFixed(2)}x`, 'success');
             this.playSound(800, 0.2);
             this.addSparkleEffect(cell);
@@ -287,7 +287,6 @@ class MineGame {
             finalResult.textContent = `-${this.betAmount} نقطة`;
             finalResult.style.color = '#ff4757';
             
-            // تحديث bettingProfit للأدمن
             this.updateAdminBettingProfit(this.betAmount);
         }
 
@@ -367,7 +366,7 @@ class MineGame {
         if (this.gameActive) {
             startBtn.style.display = 'none';
             cashOutBtn.style.display = this.gemsFound > 0 ? 'block' : 'none';
-            resetBtn.style.display = 'block';
+            resetBtn.style.display = 'none';
             betInput.disabled = true;
             minesSelect.disabled = true;
         } else {
@@ -398,7 +397,6 @@ class MineGame {
     }
 }
 
-// Global functions
 let game;
 function startGame() { game.startGame(); }
 function cashOut() { game.cashOut(); }
@@ -411,7 +409,6 @@ document.addEventListener('firebaseReady', () => {
     game = new MineGame();
 });
 
-// Status styles
 const statusStyles = `
 .status-info p { color: #8892b0; }
 .status-success { background: rgba(0, 255, 136, 0.1); border-color: rgba(0, 255, 136, 0.3); }
