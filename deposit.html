@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>الإيداع | كنزي</title>
+<title>الإيداع والسحب | كنزي</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -52,6 +52,28 @@ body {
 }
 .user-name { font-size: 13px; font-weight: 800; }
 .user-points { font-size: 11px; color: #ffbd75; }
+
+/* زر النقاط */
+.points-btn {
+    background: linear-gradient(135deg,#ff963d,#ec4fa7);
+    border: none;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-weight: 900;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.3;
+}
+.points-btn small {
+    font-size: 10px;
+    opacity: 0.9;
+}
+
 .card {
     background: rgba(255,255,255,.09);
     border: 1px solid rgba(255,255,255,.15);
@@ -173,6 +195,10 @@ body {
     box-shadow: 0 5px 20px #22c47735;
 }
 .submit-btn:disabled { opacity: .6; cursor: not-allowed; }
+.withdraw-btn {
+    background: linear-gradient(135deg,#e74c3c,#c0392b);
+    box-shadow: 0 5px 20px #e74c3c35;
+}
 .message {
     display: none;
     padding: 13px;
@@ -184,6 +210,7 @@ body {
 }
 .success { display: block; background: #16c78420; border: 1px solid #16c78470; color: #80ffc0; }
 .error { display: block; background: #ff454520; border: 1px solid #ff454570; color: #ffaaaa; }
+.pending-msg { display: block; background: #ffb34720; border: 1px solid #ffb34770; color: #ffd58a; }
 .deposit-item {
     background: #ffffff0c;
     border: 1px solid #ffffff12;
@@ -205,6 +232,30 @@ body {
 .rejected { color: #ff8585; background: #ff858520; }
 .deposit-details { font-size: 11px; color: #d3c3e2; line-height: 2; }
 .empty { text-align: center; padding: 25px 10px; color: #c7b5dc; font-size: 13px; }
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+.tab-btn {
+    flex: 1;
+    padding: 13px;
+    border-radius: 14px;
+    border: 1px solid #ffffff20;
+    background: #ffffff12;
+    color: white;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.tab-btn.active {
+    background: linear-gradient(135deg,#ff963d,#ec4fa7);
+    border-color: transparent;
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
 .bottom-nav {
     position: fixed;
     bottom: 0; left: 0; width: 100%;
@@ -235,7 +286,7 @@ iframe[src*="netlify"], div[class*="netlify"], a[href*="netlify"], a[href*="netl
 
 <div class="container" id="mainContent" style="display:none">
     <div class="header">
-        <h2>💰 الإيداع</h2>
+        <h2>💰 الإيداع والسحب</h2>
         <a href="index.html" class="home-btn">⌂ الرئيسية</a>
     </div>
 
@@ -247,54 +298,102 @@ iframe[src*="netlify"], div[class*="netlify"], a[href*="netlify"], a[href*="netl
                 <div class="user-points">💎 نقاطك: <span id="userPoints">0</span></div>
             </div>
         </div>
-        <span>👑</span>
+        <button class="points-btn" id="pointsBtn">
+            ⭐ نقاطي
+            <small id="pointsValue">0$</small>
+        </button>
     </div>
 
-    <div class="card">
-        <div class="title">🏦 حساب شام كاش</div>
-        <div class="wallet-box">
-            <div class="wallet-icon">💳</div>
-            <div class="wallet-label">حوّل المبلغ إلى الحساب التالي</div>
-            <div class="wallet-number" id="walletNumber">69a4cdb5d727dcd6eee997b8170d89b9</div>
-            <button class="copy-btn" id="copyBtn">📋 نسخ رقم الحساب</button>
+    <!-- تبويبات -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="deposit">💳 إيداع</button>
+        <button class="tab-btn" data-tab="withdraw">💸 سحب</button>
+    </div>
+
+    <!-- قسم الإيداع -->
+    <div class="tab-content active" id="depositTab">
+        <div class="card">
+            <div class="title">🏦 حساب شام كاش</div>
+            <div class="wallet-box">
+                <div class="wallet-icon">💳</div>
+                <div class="wallet-label">حوّل المبلغ إلى الحساب التالي</div>
+                <div class="wallet-number" id="walletNumber">69a4cdb5d727dcd6eee997b8170d89b9</div>
+                <button class="copy-btn" id="copyBtn">📋 نسخ رقم الحساب</button>
+            </div>
+            <div class="qr-section">
+                <img src="shamcash-qr.png" alt="باركود شام كاش">
+                <div class="qr-label">📱 امسح الباركود للتحويل السريع</div>
+            </div>
+            <div class="rate-box">
+                💎 <strong>1$ = 100 نقطة</strong>
+            </div>
+            <div class="notice">
+                ⚠️ الحد الأدنى للإيداع هو 1 دولار.
+                بعد تحويل المبلغ عبر شام كاش، أدخل المبلغ ورقم عملية التحويل ثم أرسل الطلب.
+                سيتم مراجعة الطلب من الإدارة.
+            </div>
         </div>
-        <div class="qr-section">
-            <img src="shamcash-qr.png" alt="باركود شام كاش">
-            <div class="qr-label">📱 امسح الباركود للتحويل السريع</div>
-        </div>
-        <div class="rate-box">
-            💎 <strong>1$ = 100 نقطة</strong>
-        </div>
-        <div class="notice">
-            ⚠️ الحد الأدنى للإيداع هو 1 دولار.
-            بعد تحويل المبلغ عبر شام كاش، أدخل المبلغ ورقم عملية التحويل ثم أرسل الطلب.
-            سيتم مراجعة الطلب من الإدارة.
+
+        <div class="card">
+            <div class="title">📥 إرسال طلب إيداع</div>
+            <div id="depositMessage" class="message"></div>
+            <form id="depositForm">
+                <div class="input-group">
+                    <label>💵 المبلغ بالدولار</label>
+                    <input type="number" id="amount" placeholder="مثال: 5" min="1" step="0.01" required>
+                </div>
+                <div class="calculation">
+                    <span>النقاط التي ستحصل عليها</span>
+                    <strong id="pointsAmount">0 نقطة</strong>
+                </div>
+                <div class="input-group">
+                    <label>🔢 رقم عملية التحويل</label>
+                    <input type="text" id="txId" placeholder="أدخل رقم العملية" maxlength="100" required>
+                </div>
+                <button type="submit" class="submit-btn" id="submitBtn">✅ إرسال طلب الإيداع</button>
+            </form>
         </div>
     </div>
 
-    <div class="card">
-        <div class="title">📥 إرسال طلب إيداع</div>
-        <div id="message" class="message"></div>
-        <form id="depositForm">
-            <div class="input-group">
-                <label>💵 المبلغ بالدولار</label>
-                <input type="number" id="amount" placeholder="مثال: 5" min="1" step="0.01" required>
+    <!-- قسم السحب -->
+    <div class="tab-content" id="withdrawTab">
+        <div class="card">
+            <div class="title">💸 طلب سحب النقاط</div>
+            <div class="notice">
+                ⚠️ الحد الأدنى للسحب هو <b>1000 نقطة</b> (10$).
+                اكتب عدد النقاط التي تريد سحبها، ثم أدخل رقم حسابك على شام كاش.
+                سيتم مراجعة الطلب من الإدارة خلال 24 ساعة.
             </div>
-            <div class="calculation">
-                <span>النقاط التي ستحصل عليها</span>
-                <strong id="pointsAmount">0 نقطة</strong>
-            </div>
-            <div class="input-group">
-                <label>🔢 رقم عملية التحويل</label>
-                <input type="text" id="txId" placeholder="أدخل رقم العملية" maxlength="100" required>
-            </div>
-            <button type="submit" class="submit-btn" id="submitBtn">✅ إرسال طلب الإيداع</button>
-        </form>
+            <div id="withdrawMessage" class="message"></div>
+            <form id="withdrawForm">
+                <div class="input-group">
+                    <label>💎 عدد النقاط التي تريد سحبها</label>
+                    <input type="number" id="withdrawPoints" placeholder="مثال: 1000" min="1000" step="1" required>
+                </div>
+                <div class="calculation">
+                    <span>المبلغ الذي ستحصل عليه</span>
+                    <strong id="withdrawAmount">$0</strong>
+                </div>
+                <div class="input-group">
+                    <label>🏦 رقم حسابك على شام كاش</label>
+                    <input type="text" id="shamcashNumber" placeholder="أدخل رقم حساب شام كاش" maxlength="100" required>
+                </div>
+                <button type="submit" class="submit-btn withdraw-btn" id="withdrawSubmitBtn">💸 إرسال طلب السحب</button>
+            </form>
+        </div>
     </div>
 
+    <!-- سجل الطلبات -->
     <div class="card">
         <div class="title">📋 سجل طلبات الإيداع</div>
         <div id="depositHistory">
+            <div class="empty">⏳ جاري تحميل السجل...</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="title">📋 سجل طلبات السحب</div>
+        <div id="withdrawHistory">
             <div class="empty">⏳ جاري تحميل السجل...</div>
         </div>
     </div>
@@ -320,7 +419,7 @@ import {
 
 const firebaseConfig = {
     apiKey: "AIzaSyCy_SB_Xc-5kcfnnYI0H1cf9-qRgi8CXpM",
-    authDomain: "kunzi-sy.netlify.app",
+    authDomain: "abu-iskender.firebaseapp.com",
     projectId: "abu-iskender",
     storageBucket: "abu-iskender.firebasestorage.app",
     messagingSenderId: "74095890079",
@@ -334,19 +433,31 @@ const db = getFirestore(app);
 const WALLET = "69a4cdb5d727dcd6eee997b8170d89b9";
 const POINTS_PER_DOLLAR = 100;
 const MIN_DEPOSIT = 1;
+const MIN_WITHDRAW = 1000;
 
 let currentUser = null;
 let currentUserName = "";
 let currentUserEmail = "";
+let currentUserPoints = 0;
 
 const $ = id => document.getElementById(id);
 
-function showMessage(message, type) {
-    const box = $("message");
+function showMessage(elId, message, type) {
+    const box = $(elId);
     box.textContent = message;
     box.className = "message " + type;
 }
 
+function formatNumber(n) {
+    return Number(n || 0).toLocaleString("en-US");
+}
+
+// زر النقاط: عرض النقاط + ما يعادلها بالدولار
+$("pointsBtn").addEventListener("click", () => {
+    alert("💎 نقاطك: " + formatNumber(currentUserPoints) + "\n💵 ما يعادلها: $" + (currentUserPoints / 100).toFixed(2));
+});
+
+// نسخ رقم الحساب
 $("copyBtn").addEventListener("click", async () => {
     try {
         await navigator.clipboard.writeText(WALLET);
@@ -365,17 +476,35 @@ $("copyBtn").addEventListener("click", async () => {
     }, 2000);
 });
 
+// تبويبات
+document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+        btn.classList.add("active");
+        $(btn.dataset.tab + "Tab").classList.add("active");
+    });
+});
+
+// حساب النقاط
 $("amount").addEventListener("input", () => {
     const amount = Number($("amount").value) || 0;
     const points = amount * POINTS_PER_DOLLAR;
     $("pointsAmount").textContent = points.toLocaleString("en-US") + " نقطة";
 });
 
+// حساب المبلغ عند السحب
+$("withdrawPoints").addEventListener("input", () => {
+    const points = Number($("withdrawPoints").value) || 0;
+    const amount = points / POINTS_PER_DOLLAR;
+    $("withdrawAmount").textContent = "$" + amount.toFixed(2);
+});
+
+// تحميل سجل الإيداع
 async function loadDepositHistory() {
     const history = $("depositHistory");
     try {
-        const depositsRef = collection(db, "deposits");
-        const q = query(depositsRef, where("userId", "==", currentUser.uid));
+        const q = query(collection(db, "deposits"), where("userId", "==", currentUser.uid));
         const snapshot = await getDocs(q);
 
         if (snapshot.empty) {
@@ -417,7 +546,7 @@ async function loadDepositHistory() {
 
             const amount = document.createElement("div");
             amount.className = "amount";
-            amount.textContent = "$" + Number(data.amount || 0).toLocaleString("en-US");
+            amount.textContent = "$" + formatNumber(data.amount || 0);
 
             const badge = document.createElement("span");
             badge.className = "status " + statusData.class;
@@ -432,13 +561,80 @@ async function loadDepositHistory() {
             item.append(top, details);
             history.appendChild(item);
         });
-
     } catch (error) {
         console.error("History Error:", error);
         history.innerHTML = '<div class="empty">تعذر تحميل السجل.</div>';
     }
 }
 
+// تحميل سجل السحب
+async function loadWithdrawHistory() {
+    const history = $("withdrawHistory");
+    try {
+        const q = query(collection(db, "withdrawals"), where("userId", "==", currentUser.uid));
+        const snapshot = await getDocs(q);
+
+        if (snapshot.empty) {
+            history.innerHTML = '<div class="empty">📭 لا توجد طلبات سحب سابقة</div>';
+            return;
+        }
+
+        const withdrawals = [];
+        snapshot.forEach((doc) => {
+            withdrawals.push({ id: doc.id, ...doc.data() });
+        });
+
+        withdrawals.sort((a, b) => {
+            const dateA = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
+            const dateB = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
+            return dateB - dateA;
+        });
+
+        history.innerHTML = "";
+        withdrawals.forEach((data) => {
+            const status = data.status || "pending";
+            const statusInfo = {
+                pending: { text: "قيد المراجعة", class: "pending" },
+                approved: { text: "مقبول", class: "approved" },
+                rejected: { text: "مرفوض", class: "rejected" }
+            };
+            const statusData = statusInfo[status] || statusInfo.pending;
+
+            let date = "غير محدد";
+            if (data.createdAt?.toDate) {
+                date = data.createdAt.toDate().toLocaleString("ar-EG");
+            }
+
+            const item = document.createElement("div");
+            item.className = "deposit-item";
+
+            const top = document.createElement("div");
+            top.className = "deposit-top";
+
+            const amount = document.createElement("div");
+            amount.className = "amount";
+            amount.textContent = formatNumber(data.points || 0) + " نقطة";
+
+            const badge = document.createElement("span");
+            badge.className = "status " + statusData.class;
+            badge.textContent = statusData.text;
+
+            top.append(amount, badge);
+
+            const details = document.createElement("div");
+            details.className = "deposit-details";
+            details.textContent = "شام كاش: " + (data.shamcashNumber || "غير متوفر") + " | التاريخ: " + date;
+
+            item.append(top, details);
+            history.appendChild(item);
+        });
+    } catch (error) {
+        console.error("Withdraw History Error:", error);
+        history.innerHTML = '<div class="empty">تعذر تحميل السجل.</div>';
+    }
+}
+
+// إرسال طلب إيداع
 $("depositForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!currentUser) return;
@@ -447,15 +643,15 @@ $("depositForm").addEventListener("submit", async (event) => {
     const txId = $("txId").value.trim();
 
     if (!amount || !txId) {
-        showMessage("يرجى تعبئة جميع الحقول.", "error");
+        showMessage("depositMessage", "يرجى تعبئة جميع الحقول.", "error");
         return;
     }
     if (!Number.isFinite(amount) || amount < MIN_DEPOSIT) {
-        showMessage("الحد الأدنى للإيداع هو 1 دولار.", "error");
+        showMessage("depositMessage", "الحد الأدنى للإيداع هو 1 دولار.", "error");
         return;
     }
     if (txId.length > 100) {
-        showMessage("رقم العملية طويل جداً.", "error");
+        showMessage("depositMessage", "رقم العملية طويل جداً.", "error");
         return;
     }
 
@@ -475,17 +671,69 @@ $("depositForm").addEventListener("submit", async (event) => {
             createdAt: serverTimestamp()
         });
 
-        showMessage("✅ تم إرسال طلب الإيداع! سيتم التحقق منه قريباً.", "success");
+        showMessage("depositMessage", "✅ تم إرسال طلب الإيداع! سيتم مراجعة طلبك خلال 24 ساعة.", "pending-msg");
         $("depositForm").reset();
         $("pointsAmount").textContent = "0 نقطة";
         await loadDepositHistory();
-
     } catch (error) {
         console.error("Deposit Error:", error);
-        showMessage("حدث خطأ أثناء إرسال الطلب. يرجى المحاولة مرة أخرى.", "error");
+        showMessage("depositMessage", "حدث خطأ أثناء إرسال الطلب.", "error");
     } finally {
         button.disabled = false;
         button.textContent = "✅ إرسال طلب الإيداع";
+    }
+});
+
+// إرسال طلب سحب
+$("withdrawForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!currentUser) return;
+
+    const points = Number($("withdrawPoints").value);
+    const shamcashNumber = $("shamcashNumber").value.trim();
+
+    if (!points || !shamcashNumber) {
+        showMessage("withdrawMessage", "يرجى تعبئة جميع الحقول.", "error");
+        return;
+    }
+    if (points < MIN_WITHDRAW) {
+        showMessage("withdrawMessage", "الحد الأدنى للسحب هو 1000 نقطة.", "error");
+        return;
+    }
+    if (points > currentUserPoints) {
+        showMessage("withdrawMessage", "نقاطك غير كافية. رصيدك الحالي: " + formatNumber(currentUserPoints) + " نقطة.", "error");
+        return;
+    }
+    if (shamcashNumber.length > 100) {
+        showMessage("withdrawMessage", "رقم الحساب طويل جداً.", "error");
+        return;
+    }
+
+    const button = $("withdrawSubmitBtn");
+    button.disabled = true;
+    button.textContent = "⏳ جاري إرسال الطلب...";
+
+    try {
+        await addDoc(collection(db, "withdrawals"), {
+            userId: currentUser.uid,
+            userEmail: currentUserEmail,
+            userName: currentUserName,
+            points: points,
+            shamcashNumber: shamcashNumber,
+            status: "pending",
+            createdAt: serverTimestamp()
+        });
+
+        showMessage("withdrawMessage", "✅ تم إرسال طلب السحب! سيتم مراجعة طلبك خلال 24 ساعة.", "pending-msg");
+        $("withdrawForm").reset();
+        $("withdrawAmount").textContent = "$0";
+        await loadWithdrawHistory();
+    } catch (error) {
+        console.error("Withdraw Error:", error);
+        showMessage("withdrawMessage", "حدث خطأ أثناء إرسال الطلب.", "error");
+    } finally {
+        button.disabled = false;
+        button.textContent = "💸 إرسال طلب السحب";
     }
 });
 
@@ -504,15 +752,18 @@ onAuthStateChanged(auth, async (user) => {
 
         currentUserName = data.displayName || data.name || user.displayName || "مستخدم كنزي";
         currentUserEmail = data.email || user.email || "";
+        currentUserPoints = Number(data.points ?? data.totalPoints ?? 0);
 
         $("userName").textContent = currentUserName;
-        $("userPoints").textContent = Number(data.totalPoints ?? data.points ?? 0).toLocaleString("en-US");
+        $("userPoints").textContent = formatNumber(currentUserPoints);
+        $("pointsValue").textContent = "$" + (currentUserPoints / 100).toFixed(2);
         $("userPhoto").src = data.photoURL || data.photo || user.photoURL || "https://placehold.co/100x100";
 
         $("loading").style.display = "none";
         $("mainContent").style.display = "block";
 
         await loadDepositHistory();
+        await loadWithdrawHistory();
     } catch (error) {
         console.error("User Error:", error);
         $("loading").style.display = "none";
